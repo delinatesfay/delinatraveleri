@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        .print-no {
+            display: none !important;
+        }
+        .tab-pane {
+            display: block !important;
+        }
+        .nav-tabs {
+            display: none;
+        }
+    }
+
+    tr.row-void td {
+        background-color: #fde8e8 !important;
+        color: #842029;
+    }
+
+    .status-pill {
+        padding: 0.25em 0.8em;
+        border-radius: 1rem;
+        font-size: 0.85em;
+        font-weight: 500;
+        white-space: nowrap;
+        display: inline-block;
+    }
+    .status-unpaid {
+        background-color: #ffeeba;
+        color: #856404;
+    }
+    .status-pending {
+        background-color: #b8daff;
+        color: #004085;
+    }
+    .status-paid {
+        background-color: #c3e6cb;
+        color: #155724;
+    }
+    .status-void-pill {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid" id="content">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <h2><b>Sales Report</b></h2>
+        </div>
+        <div class="col-md-6 print-no">
+            <form class="form-inline justify-content-end" method="GET" action="{% url 'sales' %}">
+                <div class="input-group">
+                    <label class="input-group-text" for="start_date">Start Date:</label>
+                    <input type="date" class="form-control" name="start_date" id="start_date" value="{{ start_date }}">
+
+                    <label class="input-group-text" for="end_date">End Date:</label>
+                    <input type="date" class="form-control" name="end_date" id="end_date" value="{{ end_date }}">
+
+                    <button type="submit" class="btn btn-primary print-no">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                    <button type="button" class="btn btn-secondary print-no" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Value</h5>
+                    <h3 class="card-text">{{ summary_sum.0|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Payments</h5>
+                    <h3 class="card-text">{{ summary_sum.1|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Total Commission</h5>
+                    <h3 class="card-text">{{ summary_sum.2|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs" id="salesTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#tickets" role="tab">Tickets ({{ tickets|length }})</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#visas" role="tab">Visas ({{ visas|length }})</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#others" role="tab">Other Services ({{ others|length }})</a>
+        </li>
+    </ul>
+
+    <!-- Tab content -->
+    <div class="tab-content mt-3">
+        <!-- Tickets Tab -->
+        <div id="tickets" class="tab-pane active">
+            <div class="table-responsive">
+                <table class="table table-bordered sales-report-dt" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Date</th>
+                            <th>Sector</th>
+                            <th>Agency</th>
+                            <th>Value</th>
+                            <th>Payment</th>
+                            <th>Commission</th>
+                            <th>Agent</th>
+                            <th>Status</th>
+                            <th>Agency Status</th>
+                            <th>User</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for obj in tickets %}
+                        <tr {% if obj.is_void or obj.item_id.order.status == '3' %}class="row-void"{% endif %}>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ obj.customer.name }}</td>
+                            <td>{{ obj.item_id.order.created_at }}</td>
+                            <td>{{ obj.sector }}</td>
+                            <td>{{ obj.agency }}</td>
+                            <td>{{ obj.value|floatformat:2 }}</td>
+                            <td>{{ obj.payment|floatformat:2 }}</td>
+                            <td>{{ obj.getCommision|floatformat:2 }}</td>
+                            <td>{{ obj.item_id.order.agent }}</td>
+                            <td>
+                                {% if obj.item_id.order.status == '0' %}
+                                    <span class="status-pill status-unpaid">Unpaid</span>
+                                {% elif obj.item_id.order.status == '1' %}
+                                    <span class="status-pill status-pending">Pending</span>
+                                {% elif obj.item_id.order.status == '2' %}
+                                    <span class="status-pill status-paid">Paid</span>
+                                {% elif obj.item_id.order.status == '3' %}
+                                    <span class="status-pill status-void-pill">Void</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not obj.is_paid %}
+                                    <span class="status-pill status-unpaid">Unpaid</span>
+                                {% else %}
+                                    <span class="status-pill status-paid">Paid</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ obj.item_id.order.created_by }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="5" class="text-end">Total</th>
+                            <th>{{ ticket_sum.0|floatformat:2 }}</th>
+                            <th>{{ ticket_sum.1|floatformat:2 }}</th>
+                            <th>{{ ticket_sum.2|floatformat:2 }}</th>
+                            <th colspan="4"></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Visas Tab -->
+        <div id="visas" class="tab-pane">
+            <div class="table-responsive">
+                <table class="table table-bordered sales-report-dt" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Agent</th>
+                            <th>Date</th>
+                            <th>Country</th>
+                            <th>Visa Type</th>
+                            <th>Value</th>
+                            <th>Payment</th>
+                            <th>Commission</th>
+                            <th>Status</th>
+                            <th>Agency Status</th>
+                            <th>User</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for obj in visas %}
+                        <tr {% if obj.is_void or obj.item_id.order.status == '3' %}class="row-void"{% endif %}>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ obj.customer.name }}</td>
+                            <td>{{ obj.item_id.order.agent }}</td>
+                            <td>{{ obj.item_id.order.created_at }}</td>
+                            <td>{{ obj.country }}</td>
+                            <td>{{ obj.visa_type }}</td>
+                            <td>{{ obj.value|floatformat:2 }}</td>
+                            <td>{{ obj.payment|floatformat:2 }}</td>
+                            <td>{{ obj.getCommision|floatformat:2 }}</td>
+                            <td>
+                                {% if obj.item_id.order.status == '0' %}
+                                    <span class="status-pill status-unpaid">Unpaid</span>
+                                {% elif obj.item_id.order.status == '1' %}
+                                    <span class="status-pill status-pending">Pending</span>
+                                {% elif obj.item_id.order.status == '2' %}
+                                    <span class="status-pill status-paid">Paid</span>
+                                {% elif obj.item_id.order.status == '3' %}
+                                    <span class="status-pill status-void-pill">Void</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not obj.is_paid %}
+                                    <span class="status-pill status-unpaid">Unpaid</span>
+                                {% else %}
+                                    <span class="status-pill status-paid">Paid</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ obj.item_id.order.created_by }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="6" class="text-end">Total</th>
+                            <th>{{ visa_sum.0|floatformat:2 }}</th>
+                            <th>{{ visa_sum.1|floatformat:2 }}</th>
+                            <th>{{ visa_sum.2|floatformat:2 }}</th>
+                            <th colspan="3"></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Others Tab -->
+        <div id="others" class="tab-pane">
+            <div class="table-responsive">
+                <table class="table table-bordered sales-report-dt" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Agent</th>
+                            <th>Date</th>
+                            <th>Service</th>
+                            <th>Value</th>
+                            <th>Payment</th>
+                            <th>Commission</th>
+                            <th>Status</th>
+                            <th>Agency Status</th>
+                            <th>User</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for obj in others %}
+                        <tr {% if obj.is_void or obj.item_id.order.status == '3' %}class="row-void"{% endif %}>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ obj.customer.name }}</td>
+                            <td>{{ obj.item_id.order.agent }}</td>
+                            <td>{{ obj.item_id.order.created_at }}</td>
+                            <td>{{ obj.service }}</td>
+                            <td>{{ obj.value|floatformat:2 }}</td>
+                            <td>{{ obj.payment|floatformat:2 }}</td>
+                            <td>{{ obj.getCommision|floatformat:2 }}</td>
+                            <td>
+                                {% if obj.item_id.order.status == '0' %}
+                                    <span class="status-pill status-unpaid">Unpaid</span>
+                                {% elif obj.item_id.order.status == '1' %}
+                                    <span class="status-pill status-pending">Pending</span>
+                                {% elif obj.item_id.order.status == '2' %}
+                                    <span class="status-pill status-paid">Paid</span>
+                                {% elif obj.item_id.order.status == '3' %}
+                                    <span class="status-pill status-void-pill">Void</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if not obj.is_paid %}
+                                    <span class="status-pill status-unpaid">Unpaid</span>
+                                {% else %}
+                                    <span class="status-pill status-paid">Paid</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ obj.item_id.order.created_by }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="5" class="text-end">Total</th>
+                            <th>{{ other_sum.0|floatformat:2 }}</th>
+                            <th>{{ other_sum.1|floatformat:2 }}</th>
+                            <th>{{ other_sum.2|floatformat:2 }}</th>
+                            <th colspan="3"></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Sales report: do not use global base.html init (multiple tables in tabs break
+    // column calc + HTML5 Excel when hidden). Init visible tab first; lazy-init others.
+    function salesReportDtOptions() {
+        return {
+            order: [],
+            layout: {
+                topStart: {
+                    buttons: [
+                        {
+                            extend: 'excel',
+                            exportOptions: {
+                                footer: false,
+                                stripHtml: true
+                            }
+                        },
+                        {
+                            extend: 'pdf',
+                            exportOptions: {
+                                footer: false,
+                                stripHtml: true
+                            }
+                        }
+                    ]
+                },
+                topEnd: 'search',
+                bottomStart: 'info',
+                bottomEnd: 'paging'
+            }
+        };
+    }
+
+    function initSalesReportTable($table) {
+        if (!$table.length || $.fn.dataTable.isDataTable($table[0])) {
+            return;
+        }
+        $table.DataTable(salesReportDtOptions());
+    }
+
+    initSalesReportTable($('#tickets').find('table.sales-report-dt'));
+
+    $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function (e) {
+        var target = $(e.target).attr('href');
+        var $pane = $(target);
+        var $tbl = $pane.find('table.sales-report-dt');
+        initSalesReportTable($tbl);
+        if ($tbl.length && $.fn.dataTable.isDataTable($tbl[0])) {
+            $tbl.DataTable().columns.adjust().draw(false);
+        }
+    });
+});
+</script>
+{% endblock %}

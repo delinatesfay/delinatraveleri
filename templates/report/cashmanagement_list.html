@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+  <form class="my-2" style="float:right;" method="GET" action="{% url 'cashmanagement-list' %}">
+    <label for="start_date">Start Date:</label>
+    <input type="date" name="start_date" id="start_date" value="{{ start_date }}">
+
+    <label for="end_date">End Date:</label>
+    <input type="date" name="end_date" id="end_date" value="{{ end_date }}">
+
+    <label for="account">Account:</label>
+    <select name="account" id="account">
+      <option value="">All Accounts</option>
+      {% for account_name in all_accounts %}
+        <option value="{{ account_name }}" {% if account_name == selected_account %}selected{% endif %}>{{ account_name }}</option>
+      {% endfor %}
+    </select>
+
+    <input class="btn btn-small btn-secondary py-1 mt-0 print-no" type="submit" value="Apply Filters">
+  </form>
+  <h3>Cash Information</h3>
+  <br>
+  <table class="display table table-bordered" id='' style="width:100%;">
+
+    <thead class="table-dark">
+      <tr>
+        <th>Date</th>
+        <th>Name</th>
+        <th>Currency</th>
+        <th>Method</th>
+        <th>Cheque Num</th>
+        <th>Debit</th>
+        <th>Credit</th>
+        <th>Account</th>
+        <th>Ref Number</th>
+        <th>Remark</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cash in cash_mgmt %}
+        <tr>
+          <td>{{ cash.date }}</td>
+          <td>{{ cash.name }}</td>
+          <td>{{ cash.currency }}</td>
+          <td>{{ cash.cash_method }}</td>
+          <td>{{ cash.cheque_num }}</td>
+          <td>{{ cash.debit }}</td>
+          <td>{{ cash.credit }}</td>
+          <td>{{ cash.cash_account.name }}</td>
+          <td>{{ cash.ref_number }}</td>
+          <td>{{ cash.remark}}</td>
+          {% if cash.is_void %}
+          <td><button class="btn btn-sm btn-info">Voided</button></td>
+          <td class="text-center">
+              <button class="btn btn-sm btn-secondary"><i class="fas fa-trash"></i></button>
+          </td>
+          {% else %}
+          <td></td>
+          <td class="text-center">
+              <a href="{% url 'cash-void' cash.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+          </td>
+          {% endif%}
+
+        </tr>
+      {% empty %}
+        <tr>
+          <td>No cash information available</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+    {% if total_balance is not None %}
+      <tfoot>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td class="text-end"><b>Today Balance:</b></td>
+          <td class="text-end"><b>{{ total_balance }}</b></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td class="text-end"><b>Voided Total:</b></td>
+          <td class="text-end"><b>{{ voided_total_balance }}</b></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td class="text-end"><b>Total Balance:</b></td>
+          <td class="text-end"><b>{{ total_total_balance }}</b></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    {% endif %}
+  </table>
+
+  <a href="{% url 'cashmanagement-create' %}" class="btn btn-primary">Add Cash</a>
+</div>
+{% endblock %}
+
+{% block script %}
+    {% include "messages.html" %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Job Orders</h3>
+        <a href="{% url 'invoice:joborder-create' %}" class="btn btn-success">New Job Order</a>
+    </div>
+
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>Invoice No.</th>
+                <th>Payer</th>
+                <th>Currency</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in joborders %}
+            <tr>
+                <td>{{ order.invoice_date }}</td>
+                <td>{{ order.invoice_number }}</td>
+                <td>{{ order.payer_name }}</td>
+                <td>{{ order.currency }}</td>
+                <td>{{ order.amount }}</td>
+                <td>{{ order.get_status_display }}</td>
+                <td>
+                    <a href="{% url 'invoice:joborder-detail' order.pk %}" class="btn btn-info btn-sm">View</a>
+                    <a href="#" class="btn btn-primary btn-sm">Print</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

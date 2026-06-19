@@ -1,0 +1,133 @@
+{% load static %}
+{% load auth_extras %}
+
+<!-- Permission-based navigation items -->
+{% if user.is_authenticated %}
+    <!-- Sales & Orders -->
+    {% if perms.frontdesk.view_order or perms.frontdesk.add_order %}
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-shopping-cart me-2"></i>Sales
+        </a>
+        <ul class="dropdown-menu">
+            {% if perms.frontdesk.view_order %}
+            <li><a class="dropdown-item" href="{% url 'orderlist' %}">
+                <i class="fas fa-list me-2"></i>Orders
+            </a></li>
+            {% endif %}
+            {% if perms.frontdesk.add_order %}
+            <li><a class="dropdown-item" href="{% url 'order' %}">
+                <i class="fas fa-plus me-2"></i>New Order
+            </a></li>
+            {% endif %}
+            {% if perms.frontdesk.view_ordertransaction %}
+            <li><a class="dropdown-item" href="{% url 'order-trans-list' %}">
+                <i class="fas fa-exchange-alt me-2"></i>Pax Payments
+            </a></li>
+            {% endif %}
+        </ul>
+    </li>
+    {% endif %}
+
+    <!-- Finance -->
+    {% if perms.frontdesk.view_ordertransaction or perms.backdesk.view_payment or perms.backdesk.view_deposit or perms.backdesk.view_expense %}
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-dollar-sign me-2"></i>Finance
+        </a>
+        <ul class="dropdown-menu">
+            {% if perms.frontdesk.view_ordertransaction %}
+            <li><a class="dropdown-item" href="{% url 'order-trans-list' %}">
+                <i class="fas fa-money-bill me-2"></i>Pax Payments
+            </a></li>
+            {% endif %}
+            {% if perms.backdesk.view_payment %}
+            <li><a class="dropdown-item" href="{% url 'payments' %}">
+                <i class="fas fa-plane me-2"></i>Airline Payments
+            </a></li>
+            {% endif %}
+            {% if perms.backdesk.view_cashtransfer or perms.backdesk.view_deposit or perms.backdesk.view_expense %}
+            <li><hr class="dropdown-divider"></li>
+            <li><h6 class="dropdown-header">Cash Management</h6></li>
+            {% endif %}
+            {% if perms.backdesk.view_cashtransfer %}
+            <li><a class="dropdown-item" href="{% url 'cashtransfer-list' %}">
+                <i class="fas fa-exchange-alt me-2"></i>Transfers
+            </a></li>
+            {% endif %}
+            {% if perms.backdesk.view_deposit %}
+            <li><a class="dropdown-item" href="{% url 'deposit-list' %}">
+                <i class="fas fa-piggy-bank me-2"></i>Deposits
+            </a></li>
+            {% endif %}
+            {% if perms.backdesk.view_expense %}
+            <li><a class="dropdown-item" href="{% url 'expense-list' %}">
+                <i class="fas fa-receipt me-2"></i>Expenses
+            </a></li>
+            {% endif %}
+        </ul>
+    </li>
+    {% endif %}
+
+    <!-- Reports (Cashier, Accountant, Manager) -->
+    {% if perms.report.view_sales or perms.report.view_cash_journal or perms.report.view_expense or perms.report.view_pettycash or perms.report.view_date_report or perms.report.view_income_statement %}
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-chart-bar me-2"></i>Reports
+        </a>
+        <ul class="dropdown-menu">
+            {% if perms.report.view_sales %}
+            <li><a class="dropdown-item" href="{% url 'sales' %}">
+                <i class="fas fa-chart-line me-2"></i>Sales Report
+            </a></li>
+            {% endif %}
+            {% if perms.report.view_cash_journal %}
+            <li><a class="dropdown-item" href="{% url 'cash-journal' %}">
+                <i class="fas fa-book me-2"></i>Cash Journal
+            </a></li>
+            {% endif %}
+            {% if perms.report.view_expense %}
+            <li><a class="dropdown-item" href="{% url 'expense' %}">
+                <i class="fas fa-receipt me-2"></i>Expense Report
+            </a></li>
+            {% endif %}
+            {% if perms.report.view_pettycash %}
+            <li><a class="dropdown-item" href="{% url 'pettycash' %}">
+                <i class="fas fa-wallet me-2"></i>Petty Cash
+            </a></li>
+            {% endif %}
+            {% if perms.report.view_date_report %}
+            <li><a class="dropdown-item" href="{% url 'date-report' %}">
+                <i class="fas fa-calendar me-2"></i>Date Report
+            </a></li>
+            {% endif %}
+            {% if perms.report.view_income_statement %}
+            <li><a class="dropdown-item" href="{% url 'income-statement' %}">
+                <i class="fas fa-file-invoice me-2"></i>Income Statement
+            </a></li>
+            {% endif %}
+        </ul>
+    </li>
+    {% endif %}
+
+    <!-- Settings -->
+    {% if perms.settings_app.view_companyinfo or user.is_staff %}
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fas fa-cog me-2"></i>Settings
+        </a>
+        <ul class="dropdown-menu">
+            {% if perms.settings_app.view_companyinfo %}
+            <li><a class="dropdown-item" href="{% url 'settings_app:company-info' %}">
+                <i class="fas fa-building me-2"></i>Company Info
+            </a></li>
+            {% endif %}
+            {% if user.is_staff %}
+            <li><a class="dropdown-item" href="/admin/">
+                <i class="fas fa-tools me-2"></i>Admin Panel
+            </a></li>
+            {% endif %}
+        </ul>
+    </li>
+    {% endif %}
+{% endif %}

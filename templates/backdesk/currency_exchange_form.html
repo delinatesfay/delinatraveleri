@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h3>New Currency Exchange</h3>
+    <form method="post" id="exchangeForm">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_name">Name</label>
+                    {{ form.name }}
+                </div>
+
+                <div class="mb-3">
+                    <label>From Currency</label>
+                    <select class="form-control" id="from_currency" name="from_currency">
+                        <option value="">Select Currency</option>
+                        {% for currency in currencies %}
+                            <option value="{{ currency.id }}">{{ currency.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label>From Bank Balance</label>
+                    {{ form.from_bank_balance }}
+                </div>
+
+                <div class="mb-3">
+                    <label>Amount</label>
+                    {{ form.amount }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label>To Currency</label>
+                    <select class="form-control" id="to_currency" name="to_currency">
+                        <option value="">Select Currency</option>
+                        {% for currency in currencies %}
+                            <option value="{{ currency.id }}">{{ currency.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label>To Bank Balance</label>
+                    {{ form.to_bank_balance }}
+                </div>
+
+                <div class="mb-3">
+                    <label>Rate</label>
+                    {{ form.rate }}
+                </div>
+
+                <div class="mb-3">
+                    <label>Exchanged Amount</label>
+                    {{ form.exchanged_amount }}
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="mb-3">
+                    <label>Description</label>
+                    {{ form.description }}
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{% url 'currency-exchange-list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+$(document).ready(function() {
+    function updateBankBalances(currencyId, targetSelect) {
+        $.ajax({
+            url: '/get-bank-balances/' + currencyId + '/',
+            type: 'GET',
+            success: function(data) {
+                targetSelect.empty();
+                targetSelect.append('<option value="">Select Bank Balance</option>');
+                for (let bank in data) {
+                    targetSelect.append(`<option value="${data[bank]}">${bank}</option>`);
+                }
+            }
+        });
+    }
+
+    $('#from_currency').change(function() {
+        updateBankBalances($(this).val(), $('#id_from_bank_balance'));
+    });
+
+    $('#to_currency').change(function() {
+        updateBankBalances($(this).val(), $('#id_to_bank_balance'));
+    });
+
+    $('#id_amount, #id_rate').change(function() {
+        let amount = parseFloat($('#id_amount').val()) || 0;
+        let rate = parseFloat($('#id_rate').val()) || 0;
+        $('#id_exchanged_amount').val((amount * rate).toFixed(2));
+    });
+});
+</script>
+{% endblock %}

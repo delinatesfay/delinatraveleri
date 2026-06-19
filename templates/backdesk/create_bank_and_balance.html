@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-header bg-dark text-white">
+        <h2>Create Bank and Balance</h2>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+
+
+    <form method="post">
+        {% csrf_token %}
+        {{ bank_account_form.as_p }}
+        {{ balance_formset.management_form }}
+        {% for form in balance_formset %}
+            {{ form.as_p }}
+        {% endfor %}
+        <button type="submit" class="btn btn-success">Submit</button>
+            <a href="{% url 'bankbalance-list' %}" class="btn btn-secondary">Cancel</a>
+
+    </form>
+        </div></div></div></div>
+  </div>
+{% endblock %}

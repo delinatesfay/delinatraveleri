@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'agency-list' %}">Agencies</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ agency.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">{{ agency.name }}</h4>
+            <div>
+                <span class="badge bg-primary fs-6">Deposit balance: {{ agency.deposit_balance }}</span>
+                <a href="{% url 'agency_deposit_topup_for_agency' agency.pk %}" class="btn btn-success btn-sm ms-2">Add to Deposit</a>
+                {% if perms.frontdesk.change_agency %}
+                <a href="{% url 'agency-update' agency.pk %}" class="btn btn-outline-primary btn-sm">Edit Agency</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body">
+            <p class="mb-0"><strong>Phone:</strong> {{ agency.phone_number|default:"—" }}</p>
+        </div>
+    </div>
+
+    <h5>Deposit Transactions</h5>
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Type</th>
+                    <th class="text-end">Amount</th>
+                    <th>Description</th>
+                    <th>Reference</th>
+                    <th>Payment Invoice</th>
+                    <th>Created By</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in transactions %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ row.txn.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <span class="badge {% if row.txn.transaction_type == 'credit' %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ row.txn.get_transaction_type_display }}
+                        </span>
+                        {% if row.txn.is_void %}<span class="badge bg-secondary">Voided</span>{% endif %}
+                    </td>
+                    <td class="text-end {% if row.txn.amount >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ row.txn.amount|floatformat:2 }}
+                    </td>
+                    <td>{{ row.txn.description|default:"—" }}</td>
+                    <td>
+                        {% if row.txn.reference_item %}
+                            Order #{{ row.txn.reference_item.order.id }} ({{ row.txn.reference_item.get_item_type_display }})
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>{{ row.payment_invoice|default:"—" }}</td>
+                    <td>{{ row.txn.created_by.username }}</td>
+                    <td>
+                        {% if row.txn.transaction_type == 'credit' %}
+                            {% if row.txn.is_void %}
+                                —
+                            {% elif can_void_agency_deposit %}
+                                <a href="{% url 'void_agency_deposit' row.txn.id %}?next={{ request.get_full_path|urlencode }}" class="btn btn-sm btn-outline-danger">Void</a>
+                            {% else %}
+                                —
+                            {% endif %}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td class="text-center text-muted" colspan="9">No deposit transactions yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+{% include "messages.html" %}
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends "print_base.html" %}
+
+{% block content %}
+<style>
+    @media print {
+        @page {
+            size: A4 landscape;
+            margin: 20mm;
+        }
+        #printArea {
+            display: flex;
+            justify-content: space-between;
+            flex-direction: row;
+            width: 100%;
+            height: 100%;
+        }
+        .invoice {
+            width: 48%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .divider {
+            width: 1px; /* Set width to 1px for the line */
+            background: #000; /* Set color to black */
+            border-left: 2px dashed #000; /* Dashed vertical line */
+            height: 100%; /* Full height of the container */
+            margin: 0 10px; /* Margin for spacing */
+        }
+    }
+</style>
+
+<div class="container" id="printArea">
+    <div class="invoice">
+        <div class="text-center mb-4">
+            <h2>{{ company_info.name|default:"Travel Agency"|upper }}</h2>
+            <h4>JOB ORDER INVOICE</h4>
+            <h6>CUSTOMER INVOICE</h6>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-6">
+                <p><strong>Invoice No:</strong> {{ joborder.invoice_number }}</p>
+                <p><strong>Date:</strong> {{ joborder.invoice_date }}</p>
+                <p><strong>Payer:</strong> {{ joborder.payer_name }}</p>
+                {% if joborder.agency %}
+                <p><strong>Agency:</strong> {{ joborder.agency }}</p>
+                {% endif %}
+            </div>
+            <div class="col-6 text-end">
+                <p><strong>Payment Method:</strong> {{ joborder.get_payment_method_display }}</p>
+                {% if joborder.cheque_number %}
+                <p><strong>Cheque No:</strong> {{ joborder.cheque_number }}</p>
+                {% endif %}
+                <p><strong>Bank:</strong> {{ joborder.bank_balance.bank.name }}</p>
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Currency</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ joborder.get_detailed_description }}</td>
+                    <td>{{ joborder.currency }}</td>
+                    <td class="text-end">{{ joborder.amount }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="row mt-5">
+            <div class="col-md-6">
+                <p>_____________________<br>Created by: {{ joborder.created_by }}</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <p>_____________________<br>Customer Signature</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div> <!-- Vertical dashed line -->
+    <hr>
+
+    <div class="invoice">
+        <div class="text-center mb-4">
+            <h2>{{ company_info.name|default:"Travel Agency"|upper }}</h2>
+            <h4>JOB ORDER INVOICE</h4>
+            <h6>AGENCY INVOICE</h6>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-6">
+                <p><strong>Invoice No:</strong> {{ joborder.invoice_number }}</p>
+                <p><strong>Date:</strong> {{ joborder.invoice_date }}</p>
+                <p><strong>Payer:</strong> {{ joborder.payer_name }}</p>
+                {% if joborder.agency %}
+                <p><strong>Agency:</strong> {{ joborder.agency }}</p>
+                {% endif %}
+            </div>
+            <div class="col-6 text-end">
+                <p><strong>Payment Method:</strong> {{ joborder.get_payment_method_display }}</p>
+                {% if joborder.cheque_number %}
+                <p><strong>Cheque No:</strong> {{ joborder.cheque_number }}</p>
+                {% endif %}
+                <p><strong>Bank:</strong> {{ joborder.bank_balance.bank.name }}</p>
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Currency</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ joborder.get_detailed_description }}</td>
+                    <td>{{ joborder.currency }}</td>
+                    <td class="text-end">{{ joborder.amount }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="row mt-5">
+            <div class="col-md-6">
+                <p>_____________________<br>Created by: {{ joborder.created_by }}</p>
+            </div>
+            <div class="col-md-6 text-end">
+                <p>_____________________<br>Customer Signature</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

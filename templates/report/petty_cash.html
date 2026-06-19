@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+  table { width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 14px; }
+  th, td { text-align: left; border: 1px solid #ddd; }
+  th { background-color: #f2f2f2; font-weight: bold; }
+  tr:hover { background-color: #f5f5f5; }
+  .alert-box { padding: 12px 16px; border-radius: 6px; margin-bottom: 16px; }
+  .alert-warning { background-color: #fff3cd; border: 1px solid #ffc107; color: #856404; }
+  .alert-critical { background-color: #f8d7da; border: 1px solid #dc3545; color: #721c24; }
+  .alert-over { background-color: #f8d7da; border: 1px solid #dc3545; color: #721c24; font-weight: bold; }
+</style>
+
+<div class="container">
+  <h2 class="text-center"><b>Petty Cash Report</b></h2>
+
+  <form class="my-2 print-no" style="float:right;" method="GET" action="{% url 'pettycash' %}">
+    <label for="start_date">Start Date:</label>
+    <input class="mx-2" type="date" name="start_date" value="{{ start_date }}">
+    <label for="end_date">End Date:</label>
+    <input class="mx-2" type="date" name="end_date" value="{{ end_date }}">
+    <input class="print-no" type="submit" value="Apply Filters">
+  </form>
+
+  <!-- Monthly Limit & Usage -->
+  <div class="card mb-4 mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Monthly Limit — {{ report_month_name }}</h5>
+      <span class="badge bg-secondary">Petty cash expenses reduce from this limit</span>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <h6>{{ currency_nkf.name }}</h6>
+          <table class="table table-sm table-bordered mb-0">
+            <tr>
+              <th style="width:120px;">Limit</th>
+              <td>{% if limit_nkf is not None %}{{ limit_nkf|floatformat:2 }}{% else %}<span class="text-muted">Not set</span>{% endif %}</td>
+            </tr>
+            <tr>
+              <th>Spent</th>
+              <td>{{ spent_nkf|floatformat:2 }}</td>
+            </tr>
+            <tr>
+              <th>Remaining</th>
+              <td>
+                {% if limit_nkf is not None %}
+                  <span class="{% if alert_nkf == 'over' %}text-danger fw-bold{% elif alert_nkf == 'critical' %}text-danger{% elif alert_nkf == 'warning' %}text-warning{% endif %}">
+                    {{ remaining_nkf|floatformat:2 }}
+                    {% if alert_nkf == 'over' %}(Over limit){% elif pct_nkf %}({{ pct_nkf|floatformat:0 }}% used){% endif %}
+                  </span>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div class="col-md-6">
+          <h6>{{ currency_dollar.name }}</h6>
+          <table class="table table-sm table-bordered mb-0">
+            <tr>
+              <th style="width:120px;">Limit</th>
+              <td>{% if limit_dollar is not None %}{{ limit_dollar|floatformat:2 }}{% else %}<span class="text-muted">Not set</span>{% endif %}</td>
+            </tr>
+            <tr>
+              <th>Spent</th>
+              <td>{{ spent_dollar|floatformat:2 }}</td>
+            </tr>
+            <tr>
+              <th>Remaining</th>
+              <td>
+                {% if limit_dollar is not None %}
+                  <span class="{% if alert_dollar == 'over' %}text-danger fw-bold{% elif alert_dollar == 'critical' %}text-danger{% elif alert_dollar == 'warning' %}text-warning{% endif %}">
+                    {{ remaining_dollar|floatformat:2 }}
+                    {% if alert_dollar == 'over' %}(Over limit){% elif pct_dollar %}({{ pct_dollar|floatformat:0 }}% used){% endif %}
+                  </span>
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Set/Update Limit Form -->
+      <form method="POST" class="mt-3 print-no">
+        {% csrf_token %}
+        <input type="hidden" name="start_date" value="{{ start_date }}">
+        <input type="hidden" name="end_date" value="{{ end_date }}">
+        <div class="row g-2 align-items-end">
+          <div class="col-auto">
+            <label class="form-label small">{{ currency_nkf.name }} Limit</label>
+            <input type="number" name="limit_nkf" class="form-control form-control-sm" step="0.01" min="0"
+                   placeholder="e.g. 2000" value="{% if limit_nkf is not None %}{{ limit_nkf }}{% endif %}" style="width:120px;">
+          </div>
+          <div class="col-auto">
+            <label class="form-label small">{{ currency_dollar.name }} Limit</label>
+            <input type="number" name="limit_dollar" class="form-control form-control-sm" step="0.01" min="0"
+                   placeholder="e.g. 500" value="{% if limit_dollar is not None %}{{ limit_dollar }}{% endif %}" style="width:120px;">
+          </div>
+          <div class="col-auto">
+            <button type="submit" class="btn btn-primary btn-sm">Set Limit</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  {% if alert_nkf == 'over' or alert_dollar == 'over' %}
+  <div class="alert-box alert-over">
+    <i class="fas fa-exclamation-triangle"></i> <strong>Over limit!</strong>
+    {% if alert_nkf == 'over' %} {{ currency_nkf.name }} petty cash has exceeded the monthly limit.{% endif %}
+    {% if alert_dollar == 'over' %} {{ currency_dollar.name }} petty cash has exceeded the monthly limit.{% endif %}
+  </div>
+  {% elif alert_nkf == 'critical' or alert_dollar == 'critical' %}
+  <div class="alert-box alert-critical">
+    <i class="fas fa-exclamation-circle"></i> <strong>Near limit (95%+ used)</strong>
+    {% if alert_nkf == 'critical' %} {{ currency_nkf.name }}{% endif %}
+    {% if alert_nkf == 'critical' and alert_dollar == 'critical' %} and {% endif %}
+    {% if alert_dollar == 'critical' %} {{ currency_dollar.name }}{% endif %}
+  </div>
+  {% elif alert_nkf == 'warning' or alert_dollar == 'warning' %}
+  <div class="alert-box alert-warning">
+    <i class="fas fa-info-circle"></i> <strong>Approaching limit (80%+ used)</strong>
+    {% if alert_nkf == 'warning' %} {{ currency_nkf.name }}{% endif %}
+    {% if alert_nkf == 'warning' and alert_dollar == 'warning' %} and {% endif %}
+    {% if alert_dollar == 'warning' %} {{ currency_dollar.name }}{% endif %}
+  </div>
+  {% endif %}
+
+  <h3 class="mt-4">Petty Cash Transactions</h3>
+  <table class="my-3">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Date</th>
+        <th>Name</th>
+        <th>Currency</th>
+        <th>Paid By</th>
+        <th>Payment Method</th>
+        <th>Amount</th>
+        <th>Description</th>
+        <th>Void</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for obj in expences %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ obj.created_at|date:"Y-m-d" }}</td>
+        <td>{{ obj.name }}</td>
+        <td>{{ obj.bank_balance.currency.name }}</td>
+        <td>{{ obj.bank_balance.bank.name }}</td>
+        <td>{{ obj.payment_method }}</td>
+        <td>{{ obj.paid_amount|floatformat:2 }}</td>
+        <td>{{ obj.description|default:"—" }}</td>
+        <td>{% if obj.is_void %}<span class="badge bg-secondary">Voided</span>{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+      <tr>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td class="text-end"><b>Total</b></td>
+        <td><b>{{ total|floatformat:2 }}</b></td>
+        <td></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="mt-4">Summary by Recipient</h3>
+  <table class="my-3">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Paid Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for k,v in expense_summary.items %}
+      <tr>
+        <td></td>
+        <td>{{ k }}</td>
+        <td>{{ v|floatformat:2 }}</td>
+      </tr>
+      {% endfor %}
+      <tr style="background:#f2f2f2;">
+        <td></td>
+        <td><b>Total</b></td>
+        <td><b>{{ total|floatformat:2 }}</b></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

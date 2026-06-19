@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+  <h3>Agency Information</h3>
+
+  <table class="display table table-bordered" id='' style="width:100%;">
+
+    <thead class="table-dark">
+      <tr>
+        <th>Created At</th>
+        <th>Agency Name</th>
+        <th>Agency Phone Number</th>
+        <th>Agency Deposit Balance</th>
+        <th>System Balance</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for agency in agency_list %}
+        <tr>
+          <td>{{ agency.created_at }}</td>
+          <td><a href="{% url 'agency-detail' agency.pk %}">{{ agency.name }}</a></td>
+          <td>{{ agency.phone_number }}</td>
+          <td>{{ agency.deposit_balance }}</td>
+          <td>{{ agency.system_balance }}</td>
+          <td>
+            <a href="{% url 'agency-detail' agency.pk %}" class="btn btn-sm btn-outline-secondary" title="View deposit transactions">Deposits</a>
+            {% if perms.frontdesk.change_agency %}
+            <a href="{% url 'agency-update' agency.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
+            {% endif %}
+            {% if perms.frontdesk.delete_agency %}
+            <a href="{% url 'agency-delete' agency.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td>No agency information available</td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if perms.frontdesk.add_agency %}
+  <a href="{% url 'agency-create' %}" class="btn btn-primary">Add agency</a>
+  {% endif %}
+</div>
+{% endblock %}
+{% block script %}
+    {% include "messages.html" %}
+{% endblock %}

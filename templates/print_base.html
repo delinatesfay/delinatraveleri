@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <title>Print Document</title>
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet"/>
+    <style>
+        @media print {
+            @page {
+                size: A4;
+                margin: 1cm;
+            }
+            .no-print {
+                display: none;
+            }
+            body {
+                font-size: 12pt;
+            }
+            .container {
+                width: 100%;
+                max-width: none;
+                padding: 0;
+            }
+            .table {
+                font-size: 11pt;
+            }
+        }
+        .print-header {
+            border-bottom: 2px solid #000;
+            margin-bottom: 20px;
+        }
+        .signature-line {
+            border-top: 1px solid #000;
+            margin-top: 50px;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- {% include "partials/print_header.html" %} -->
+        {% block content %}{% endblock %}
+    </div>
+    
+    <div class="no-print text-center mt-4">
+        <button onclick="window.print()" class="btn btn-primary">Print</button>
+        <button onclick="window.history.back()" class="btn btn-secondary">Back</button>
+    </div>
+</body>
+</html>

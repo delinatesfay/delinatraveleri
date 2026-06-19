@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid table-responsive">
+    <table class="display table table-bordered" id='' style="width:100%;">
+
+        <thead class="table-dark">
+        <tr>
+            <th>Bank Name</th>
+            <th>Cuurency</th>
+            <th>Balance</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for bank in bankbalance_list %}
+            <tr>
+                <td>{{ bank.bank.name }}</td>
+                <td>{{ bank.currency }}</td>
+                <td>{{ bank.balance }}</td>
+
+            </tr>
+        {% empty %}
+            <tr>
+                <td>No Bank Balance information available</td>
+          <td></td>
+          <td></td>
+          
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    {% if perms.backdesk.add_bankbalance %}
+    <a href="{% url 'create_bank_and_balance' %}" class="btn btn-primary">Add Bank and Bank Balance</a>
+    {% endif %}
+</div>
+{% endblock %}
+
+
+{% block script %}
+    {% include "messages.html" %}
+{% endblock %}

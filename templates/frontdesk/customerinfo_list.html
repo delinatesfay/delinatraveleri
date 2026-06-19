@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load auth_extras %}
+
+{% block content %}
+
+  <h3>Customers</h3>
+<br>
+
+  <table class="display table table-bordered" id='' style="width:100%;">
+
+    <thead class="table-dark">
+      <tr>
+        <th>Passenger Name</th>
+        <th>Passport No</th>
+        <th>Phone No</th>
+        <th>Passport Image</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for customer in customer_list %}
+        <tr>
+          <td>{{ customer.name }}</td>
+          <td>{{ customer.passport_number }}</td>
+          <td>{{ customer.phone_number }}</td>
+          <td>{{ customer.passport_img }}</td>
+          <td>
+            <a href="{% url 'customerinfo-detail' customer.pk %}" class="btn btn-sm btn-warning" title="Detail"><i class="fas fa-bars"></i></a>
+            {% if perms.frontdesk.add_order %}
+            <a href="{% url 'order' %}?passport={{ customer.passport_number }}" class="btn btn-sm btn-success" title="Create Order"><i class="fas fa-plus-circle"></i></a>
+            {% endif %}
+            {% if user|can_edit_or_delete_customer:customer %}
+            <a href="{% url 'customerinfo-update' customer.pk %}" class="btn btn-sm btn-primary" title="Edit"><i class="fas fa-edit"></i></a>
+            <a href="{% url 'customerinfo-delete' customer.pk %}" class="btn btn-sm btn-danger" title="Delete"><i class="fas fa-trash"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td >No customer information available</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <a href="{% url 'customerinfo-create' %}" class="btn btn-primary">Add New Customer</a>
+
+{% endblock %}
+
+{% block script %}
+    {% include "messages.html" %}
+{% endblock %}

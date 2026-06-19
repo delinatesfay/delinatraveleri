@@ -1,0 +1,464 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load auth_extras %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <!-- Customer Info Card -->
+    <div class="col-md-4">
+      <div class="card mb-3">
+        <div class="card-body">
+          <div class="zoomable-image">
+            <img src="{% if customer.passport_img %}{{ customer.passport_img.url }}{% else %}{% static 'h.png' %}{% endif %}" 
+                 alt="Customer Image" class="card-img-top" id="previewImage">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">Customer Information</h4>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Full Name:</strong> {{ customer.name }}</li>
+                <li class="list-group-item"><strong>Passport No:</strong> {{ customer.passport_number }}</li>
+                <li class="list-group-item"><strong>Mobile No:</strong> {{ customer.phone_number|default:"-" }}</li>
+              </ul>
+            </div>
+            <div class="col-md-6">
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Total Services:</strong> {{ total_services }}</li>
+                <li class="list-group-item"><strong>Total Spent:</strong> {{ total_spent|floatformat:2 }} ERN</li>
+                <li class="list-group-item">
+                  <div class="btn-group">
+                    {% if user|can_edit_or_delete_customer:customer %}
+                    <a href="{% url 'customerinfo-update' customer.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                    <a href="{% url 'customerinfo-delete' customer.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                    {% endif %}
+                    <a href="{% url 'customerinfo-list' %}" class="btn btn-sm btn-secondary">Back</a>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frequent Flyer Numbers -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0"><i class="fas fa-plane-departure me-2"></i>Frequent Flyer Numbers</h5>
+          {% if user|can_edit_or_delete_customer:customer %}
+          <button class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#add_miles_form">
+            <i class="fas fa-plus me-1"></i>Add
+          </button>
+          {% endif %}
+        </div>
+        <div class="card-body">
+
+          {% if user|can_edit_or_delete_customer:customer %}
+          <div class="collapse mb-3" id="add_miles_form">
+            <div class="card card-body bg-light">
+              <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                  <label class="form-label small fw-semibold">Programme Name</label>
+                  <input type="text" id="miles_program" class="form-control form-control-sm"
+                         placeholder="e.g. EgyptAir Miles, FlyDubai Rewards">
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label small fw-semibold">Miles / Member Number</label>
+                  <input type="text" id="miles_number" class="form-control form-control-sm"
+                         placeholder="e.g. 16519684984">
+                </div>
+                <div class="col-md-2">
+                  <button class="btn btn-success btn-sm w-100" onclick="saveMiles()">
+                    <i class="fas fa-save me-1"></i>Save
+                  </button>
+                </div>
+              </div>
+              <div id="miles_error" class="text-danger small mt-2 d-none"></div>
+            </div>
+          </div>
+          {% endif %}
+
+          <div id="miles_list">
+            {% if miles %}
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Programme</th>
+                  <th>Number</th>
+                  {% if user|can_edit_or_delete_customer:customer %}<th style="width:60px;"></th>{% endif %}
+                </tr>
+              </thead>
+              <tbody id="miles_tbody">
+                {% for m in miles %}
+                <tr id="miles_row_{{ m.id }}">
+                  <td>{{ m.program }}</td>
+                  <td><code>{{ m.number }}</code></td>
+                  {% if user|can_edit_or_delete_customer:customer %}
+                  <td>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteMiles({{ m.id }})" title="Remove">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </td>
+                  {% endif %}
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% else %}
+            <p class="text-muted mb-0" id="miles_empty_msg">No frequent flyer numbers recorded.</p>
+            {% endif %}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service History Section -->
+  <div class="row mt-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <ul class="nav nav-tabs card-header-tabs" id="customerTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="tickets-tab" data-bs-toggle="tab" data-bs-target="#tickets" type="button" role="tab" aria-controls="tickets" aria-selected="true">
+                Tickets ({{ tickets|length }}) - {{ ticket_total|floatformat:2 }} $
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="visas-tab" data-bs-toggle="tab" data-bs-target="#visas" type="button" role="tab" aria-controls="visas" aria-selected="false">
+                Visas ({{ visas|length }}) - {{ visa_total|floatformat:2 }} $
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="others-tab" data-bs-toggle="tab" data-bs-target="#others" type="button" role="tab" aria-controls="others" aria-selected="false">
+                Other Services ({{ others|length }}) - {{ other_total|floatformat:2 }} $
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body">
+          <div class="tab-content" id="customerTabContent">
+            <!-- Tickets Tab -->
+            <div class="tab-pane fade show active" id="tickets" role="tabpanel" aria-labelledby="tickets-tab">
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead class="thead-light">
+                    <tr>
+                      <th>Date</th>
+                      <th>Sector</th>
+                      <th>Agency</th>
+                      <th>Travel Date</th>
+                      <th>PNR</th>
+                      <th>Type</th>
+                      <th>Value</th>
+                      <th>Payment</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for ticket in tickets %}
+                    {% with label=ticket.customer.name|add:" — "|add:ticket.ticket_number|default:ticket.PNR|default:"No ref" %}
+                    <tr>
+                      <td>{{ ticket.created_at }}</td>
+                      <td>{{ ticket.sector }}</td>
+                      <td>{{ ticket.agency }}</td>
+                      <td>{{ ticket.travel_date }}</td>
+                      <td>{{ ticket.PNR|default:"-" }}</td>
+                      <td>
+                        <span class="badge {% if ticket.ticket_type == 'REFUND' %}bg-danger{% elif ticket.ticket_type == 'REISSUE' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                          {{ ticket.ticket_type }}
+                        </span>
+                      </td>
+                      <td>{{ ticket.value }}</td>
+                      <td>{{ ticket.payment }}</td>
+                      <td>
+                        {% if ticket.is_void %}
+                          <span class="badge bg-danger">Void</span>
+                        {% elif ticket.item_id.order.status == '2' %}
+                          <span class="badge bg-success">Paid</span>
+                        {% elif ticket.item_id.order.status == '1' %}
+                          <span class="badge bg-info">Pending</span>
+                        {% else %}
+                          <span class="badge bg-warning text-dark">Unpaid</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if not ticket.is_void and ticket.ticket_type != 'REFUND' %}
+                        <a href="{% url 'order' %}?passport={{ customer.passport_number }}&ticket_type=REISSUE&original_ticket={{ ticket.id }}&original_label={{ ticket.customer.name }} — {{ ticket.ticket_number|default:ticket.PNR|default:'No ref' }}"
+                           class="btn btn-xs btn-outline-warning" title="Reissue this ticket">
+                           Reissue
+                        </a>
+                        <a href="{% url 'order' %}?passport={{ customer.passport_number }}&ticket_type=REFUND&original_ticket={{ ticket.id }}&original_label={{ ticket.customer.name }} — {{ ticket.ticket_number|default:ticket.PNR|default:'No ref' }}"
+                           class="btn btn-xs btn-outline-danger" title="Refund this ticket">
+                           Refund
+                        </a>
+                        {% endif %}
+                      </td>
+                    </tr>
+                    {% endwith %}
+                    {% empty %}
+                    <tr>
+                      <td colspan="9" class="text-center">No ticket history found</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Visas Tab -->
+            <div class="tab-pane fade" id="visas" role="tabpanel" aria-labelledby="visas-tab">
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead class="thead-light">
+                    <tr>
+                      <th>Date</th>
+                      <th>Agency</th>
+                      <th>Country</th>
+                      <th>Visa Type</th>
+                      <th>Value</th>
+                      <th>Payment</th>
+                      <th>Status</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for visa in visas %}
+                    <tr>
+                      <td>{{ visa.created_at }}</td>
+                      <td>{{ visa.agency }}</td>
+                      <td>{{ visa.country }}</td>
+                      <td>{{ visa.visa_type }}</td>
+                      <td>{{ visa.value }}</td>
+                      <td>{{ visa.payment }}</td>
+                      <td>
+                        {% if visa.item_id.is_void %}
+                          <span class="badge bg-danger">Void</span>
+                        {% elif visa.item_id.order.status == '2' %}
+                          <span class="badge bg-success">Paid</span>
+                        {% elif visa.item_id.order.status == '1' %}
+                          <span class="badge bg-info">Pending</span>
+                        {% else %}
+                          <span class="badge bg-warning text-dark">Unpaid</span>
+                        {% endif %}
+                      </td>
+                      <td>{{ visa.remarks|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                      <td colspan="8" class="text-center">No visa history found</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Other Services Tab -->
+            <div class="tab-pane fade" id="others" role="tabpanel" aria-labelledby="others-tab">
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead class="thead-light">
+                    <tr>
+                      <th>Date</th>
+                      <th>Agency</th>
+                      <th>Service</th>
+                      <th>Value</th>
+                      <th>Payment</th>
+                      <th>Status</th>
+                      <th>Remarks</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for service in others %}
+                    <tr>
+                      <td>{{ service.created_at }}</td>
+                      <td>{{ service.agency }}</td>
+                      <td>{{ service.service }}</td>
+                      <td>{{ service.value }}</td>
+                      <td>{{ service.payment }}</td>
+                      <td>
+                        {% if service.item_id.is_void %}
+                          <span class="badge bg-danger">Void</span>
+                        {% elif service.item_id.order.status == '2' %}
+                          <span class="badge bg-success">Paid</span>
+                        {% elif service.item_id.order.status == '1' %}
+                          <span class="badge bg-info">Pending</span>
+                        {% else %}
+                          <span class="badge bg-warning text-dark">Unpaid</span>
+                        {% endif %}
+                      </td>
+                      <td>{{ service.remarks|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                      <td colspan="7" class="text-center">No other services history found</td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% csrf_token %}
+<script>
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+const customerId = {{ customer.pk }};
+
+function saveMiles() {
+  const program = document.getElementById('miles_program').value.trim();
+  const number  = document.getElementById('miles_number').value.trim();
+  const errEl   = document.getElementById('miles_error');
+  errEl.classList.add('d-none');
+
+  if (!program || !number) {
+    errEl.textContent = 'Both programme name and number are required.';
+    errEl.classList.remove('d-none');
+    return;
+  }
+
+  fetch(`/customerinfo/${customerId}/miles/add/`, {
+    method: 'POST',
+    headers: {'X-CSRFToken': csrfToken, 'Content-Type': 'application/x-www-form-urlencoded'},
+    body: new URLSearchParams({program, number}),
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) {
+      errEl.textContent = data.error;
+      errEl.classList.remove('d-none');
+      return;
+    }
+    // Remove empty-state message if present
+    const emptyMsg = document.getElementById('miles_empty_msg');
+    if (emptyMsg) emptyMsg.remove();
+
+    // Ensure the table exists
+    let tbody = document.getElementById('miles_tbody');
+    if (!tbody) {
+      document.getElementById('miles_list').innerHTML = `
+        <table class="table table-sm table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Programme</th><th>Number</th><th style="width:60px;"></th>
+            </tr>
+          </thead>
+          <tbody id="miles_tbody"></tbody>
+        </table>`;
+      tbody = document.getElementById('miles_tbody');
+    }
+
+    tbody.insertAdjacentHTML('beforeend', `
+      <tr id="miles_row_${data.id}">
+        <td>${escHtml(data.program)}</td>
+        <td><code>${escHtml(data.number)}</code></td>
+        <td>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteMiles(${data.id})" title="Remove">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>`);
+
+    // Reset form and collapse it
+    document.getElementById('miles_program').value = '';
+    document.getElementById('miles_number').value  = '';
+    bootstrap.Collapse.getInstance(document.getElementById('add_miles_form')).hide();
+  })
+  .catch(() => {
+    errEl.textContent = 'An unexpected error occurred.';
+    errEl.classList.remove('d-none');
+  });
+}
+
+function deleteMiles(id) {
+  if (!confirm('Remove this entry?')) return;
+  fetch(`/customerinfo/miles/${id}/delete/`, {
+    method: 'POST',
+    headers: {'X-CSRFToken': csrfToken},
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (!data.ok) return;
+    const row = document.getElementById(`miles_row_${id}`);
+    if (row) row.remove();
+    const tbody = document.getElementById('miles_tbody');
+    if (tbody && tbody.rows.length === 0) {
+      document.getElementById('miles_list').innerHTML =
+        '<p class="text-muted mb-0" id="miles_empty_msg">No frequent flyer numbers recorded.</p>';
+    }
+  });
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+  const zoomableImage = document.querySelector('.zoomable-image');
+  const previewImage = document.getElementById('previewImage');
+
+  zoomableImage.addEventListener('click', function() {
+    previewImage.classList.toggle('zoomed-in');
+  });
+</script>
+
+<style>
+  .zoomable-image {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .card-img-top {
+    transition: transform 0.3s ease;
+    max-height: 300px;
+    object-fit: contain;
+  }
+
+  .card-img-top.zoomed-in {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: contain;
+    object-position: center;
+    z-index: 9999;
+    transform: none;
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  .table-responsive {
+    margin-bottom: 0;
+  }
+
+  .nav-tabs .nav-link {
+    color: #495057;
+  }
+
+  .nav-tabs .nav-link.active {
+    font-weight: bold;
+  }
+  
+  .tab-content {
+    padding-top: 1rem;
+  }
+</style>
+{% endblock %}

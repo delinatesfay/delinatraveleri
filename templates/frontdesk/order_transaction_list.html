@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block content %}
+     <form class="my-2" style="float:right;" method="GET" action="{% url 'order-trans-list' %}">
+
+            <label for="start_date">Start Date:</label>
+            <input  type="date" name="start_date" value="{{ start_date }}">
+
+            <label for="end_date">End Date:</label>
+            <input type="date" name="end_date" value="{{ end_date }}">
+
+            <input class="print-no btn btn-outline-secondary btn-sm" type="submit" value="Apply Filters">
+        </form>
+<h3>Order Payments</h3><br>
+    <table class="display table table-bordered" id='' style="width:100%;">
+
+        <thead class="table-dark">
+        <tr>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Agent</th>
+            <th>Receipt Number</th>
+            <th>Currency</th>
+            <th>Amount</th>
+            <th>User</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for detail in list %}
+            <tr>
+                <td>{{detail.detail.created_at}}</td>
+
+                <td><select class="form-control">
+                {%for order in detail.item %}
+                {%for order_item in order%}
+                <option>{{order_item.customer.name}} | {{order_item.payment}}</option>
+                {%endfor%}
+                {%endfor%}
+            </select></td>
+                <td>{{ detail.detail.order.agent }}</td>
+                <td>{{ detail.detail.invoice_number }}</td>
+                <td>{{ detail.detail.currency }}</td>
+                <td>{{ detail.detail.amount }}</td>
+                <td>{{ detail.detail.order.created_by }}</td>
+
+                <td>
+                       {% if detail.detail.isvoid == True %}
+                                <button class="btn btn-sm btn-secondary" disabled>Voided</button>
+                       {% else %}
+                             {% if perms.frontdesk.void_order_transaction %}
+                                <button class="btn btn-sm btn-danger btn-void-trans"
+                                    data-url="{% url 'void-order-trans' detail.detail.id %}"
+                                    data-amount="{{ detail.detail.amount }}">Void</button>
+                            {% endif %}
+                       {% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr>
+                <td>No Pax Payments information available</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $(document).on('click', '.btn-void-trans', function(e) {
+        e.preventDefault();
+        var url = $(this).data('url');
+        var amount = $(this).data('amount');
+        swal({
+            title: "Are you sure?",
+            text: "This will void the transaction of amount " + amount + ". This action cannot be undone.",
+            icon: "warning",
+            buttons: ["Cancel", "Yes, void it"],
+            dangerMode: true,
+        }).then(function(willVoid) {
+            if (willVoid) {
+                window.location.href = url;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

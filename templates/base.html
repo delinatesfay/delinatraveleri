@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+{% load static %}
+
+<html>
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>{% block title %}{{title}}{% endblock %}</title>
+    <!-- Fonts -->
+    <link href="{% static 'css/fonts.css' %}" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet"/>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/datatables.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/print.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/modern-theme.css' %}">
+    <script crossorigin="anonymous" src="{% static 'js/all.min.js' %}"></script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<!-- Navigation -->
+{% if user.is_authenticated %}
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+            <i class="fas fa-plane-departure me-2 text-teal-600"></i>
+            <span class="fw-semibold">{{ company_info.name|default:"Travel Agency" }}</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="fas fa-bars text-teal-600"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'home' %}">
+                        <i class="fas fa-home me-2"></i>Dashboard
+                    </a>
+                </li>
+
+                <!-- Sales: Orders, Customers, Agents, Agencies -->
+                {% if perms.frontdesk.view_order or perms.frontdesk.add_order %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-shopping-cart me-2"></i>Sales
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><h6 class="dropdown-header">Orders</h6></li>
+                        {% if perms.frontdesk.add_order %}
+                        <li><a class="dropdown-item" href="{% url 'order' %}"><i class="fas fa-plus me-2"></i>New Order</a></li>
+                        {% endif %}
+                        {% if perms.frontdesk.view_order %}
+                        <li><a class="dropdown-item" href="{% url 'orderlist' %}"><i class="fas fa-list me-2"></i>Order List</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><h6 class="dropdown-header">Customers</h6></li>
+                        {% if perms.frontdesk.view_customerinfo %}
+                        <li><a class="dropdown-item" href="{% url 'customerinfo-list' %}"><i class="fas fa-users me-2"></i>Customer List</a></li>
+                        {% endif %}
+                        {% if perms.frontdesk.view_agent %}
+                        <li><a class="dropdown-item" href="{% url 'agent-list' %}"><i class="fas fa-user-tie me-2"></i>Agents</a></li>
+                        {% endif %}
+                        {% if perms.frontdesk.view_agency %}
+                        <li><a class="dropdown-item" href="{% url 'agency-list' %}"><i class="fas fa-building me-2"></i>Agencies</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- Finance: Pax payments, Airline payments, Transfers, Deposits, Expenses, Exchange, Loans -->
+                {% if perms.frontdesk.view_ordertransaction or perms.backdesk.view_payment or perms.backdesk.view_deposit or perms.backdesk.view_expense %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-dollar-sign me-2"></i>Finance
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><h6 class="dropdown-header">Payments</h6></li>
+                        {% if perms.frontdesk.view_ordertransaction %}
+                        <li><a class="dropdown-item" href="{% url 'order-trans-list' %}"><i class="fas fa-money-bill me-2"></i>Pax Payments</a></li>
+                        {% endif %}
+                        {% if perms.backdesk.view_payment %}
+                        <li><a class="dropdown-item" href="{% url 'payments' %}"><i class="fas fa-plane me-2"></i>Airline Payments</a></li>
+                        {% endif %}
+                        {% if perms.backdesk.view_cashtransfer or perms.backdesk.view_deposit or perms.backdesk.view_expense %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><h6 class="dropdown-header">Cash Management</h6></li>
+                        {% if perms.backdesk.view_cashtransfer %}
+                        <li><a class="dropdown-item" href="{% url 'cashtransfer-list' %}"><i class="fas fa-exchange-alt me-2"></i>Transfers</a></li>
+                        {% endif %}
+                        {% if perms.backdesk.view_deposit %}
+                        <li><a class="dropdown-item" href="{% url 'deposit-list' %}"><i class="fas fa-piggy-bank me-2"></i>Deposits</a></li>
+                        {% endif %}
+                        {% if perms.backdesk.view_expense %}
+                        <li><a class="dropdown-item" href="{% url 'expense-list' %}"><i class="fas fa-receipt me-2"></i>Expenses</a></li>
+                        {% endif %}
+                        {% if perms.backdesk.view_currencyexchange %}
+                        <li><a class="dropdown-item" href="{% url 'currency-exchange-list' %}"><i class="fas fa-dollar-sign me-2"></i>Exchange</a></li>
+                        {% endif %}
+                        {% if perms.backdesk.view_loantransaction %}
+                        <li><a class="dropdown-item" href="{% url 'loan-transaction-list' %}"><i class="fas fa-hand-holding-usd me-2"></i>Loans</a></li>
+                        {% endif %}
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- Vouchers & Job Orders - commented out for now -->
+                {% comment %}
+                {% if perms.invoice.view_joborder or perms.invoice.view_paymentvoucher %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-file-invoice me-2"></i>Vouchers
+                    </a>
+                    <ul class="dropdown-menu">
+                        {% if perms.invoice.view_joborder %}
+                        <li><a class="dropdown-item" href="{% url 'invoice:joborder-list' %}"><i class="fas fa-file-alt me-2"></i>Job Orders</a></li>
+                        {% if perms.invoice.add_joborder %}
+                        <li><a class="dropdown-item" href="{% url 'invoice:joborder-create' %}"><i class="fas fa-plus me-2"></i>New Job Order</a></li>
+                        {% endif %}
+                        {% endif %}
+                        {% if perms.invoice.view_paymentvoucher %}
+                        <li><a class="dropdown-item" href="{% url 'invoice:voucher-list' %}"><i class="fas fa-receipt me-2"></i>Payment Vouchers</a></li>
+                        {% if perms.invoice.add_paymentvoucher %}
+                        <li><a class="dropdown-item" href="{% url 'invoice:voucher-create' %}"><i class="fas fa-plus me-2"></i>New Voucher</a></li>
+                        {% endif %}
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+                {% endcomment %}
+
+                <!-- Reports (Cashier, Accountant, Manager) -->
+                {% if perms.report.view_sales or perms.report.view_cash_journal or perms.report.view_expense or perms.report.view_pettycash or perms.report.view_date_report or perms.report.view_income_statement or perms.report.view_agency_deposit_report %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-chart-bar me-2"></i>Reports
+                    </a>
+                    <ul class="dropdown-menu">
+                        {% if perms.report.view_sales %}
+                        <li><a class="dropdown-item" href="{% url 'sales' %}"><i class="fas fa-chart-line me-2"></i>Sales</a></li>
+                        {% endif %}
+                        {% if perms.report.view_expense %}
+                        <li><a class="dropdown-item" href="{% url 'expense' %}"><i class="fas fa-file-invoice-dollar me-2"></i>Expenses</a></li>
+                        {% endif %}
+                        {% if perms.report.view_cash_journal %}
+                        <li><a class="dropdown-item" href="{% url 'cash-journal' %}"><i class="fas fa-book me-2"></i>Cash Journal</a></li>
+                        {% endif %}
+                        {% if perms.report.view_pettycash %}
+                        <li><a class="dropdown-item" href="{% url 'pettycash' %}"><i class="fas fa-wallet me-2"></i>Petty Cash</a></li>
+                        {% endif %}
+                        {% if perms.report.view_date_report %}
+                        <li><a class="dropdown-item" href="{% url 'date-report' %}"><i class="fas fa-calendar-alt me-2"></i>Date Report</a></li>
+                        {% endif %}
+                        {% if perms.report.view_income_statement %}
+                        <li><a class="dropdown-item" href="{% url 'income-statement' %}"><i class="fas fa-file-invoice me-2"></i>Income Statement</a></li>
+                        {% endif %}
+                        {% if perms.report.view_agency_deposit_report %}
+                        <li><a class="dropdown-item" href="{% url 'agency-deposit-transactions' %}"><i class="fas fa-piggy-bank me-2"></i>Agency Deposit Transactions</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+
+                <!-- Settings -->
+                {% if perms.frontdesk.view_rate or perms.backdesk.view_expensetype or perms.backdesk.view_bankbalance or perms.settings_app.view_companyinfo or user.is_staff %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-cog me-2"></i>Settings
+                    </a>
+                    <ul class="dropdown-menu">
+                        {% if perms.frontdesk.view_rate %}
+                        <li><a class="dropdown-item" href="{% url 'rate-list' %}"><i class="fas fa-percentage me-2"></i>Exchange Rates</a></li>
+                        {% endif %}
+                        {% if perms.backdesk.view_expensetype %}
+                        <li><a class="dropdown-item" href="{% url 'expense-type-list' %}"><i class="fas fa-tags me-2"></i>Expense Types</a></li>
+                        {% endif %}
+                        {% if perms.backdesk.view_bankbalance %}
+                        <li><a class="dropdown-item" href="{% url 'bankbalance-list' %}"><i class="fas fa-university me-2"></i>Bank Balance</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% if perms.settings_app.view_companyinfo %}
+                        <li><a class="dropdown-item" href="{% url 'settings_app:company-info' %}"><i class="fas fa-building me-2"></i>Company Info</a></li>
+                        {% endif %}
+                        {% if user.is_staff %}
+                        <li><a class="dropdown-item" href="{% url 'settings_app:backup-database' %}"><i class="fas fa-database me-2"></i>Backup Database</a></li>
+                        {% endif %}
+                        {% if user.is_staff %}
+                        <li><a class="dropdown-item" href="{% url 'settings_app:group-permissions' %}"><i class="fas fa-users-cog me-2"></i>Group Permissions</a></li>
+                        <li><a class="dropdown-item" href="/admin/"><i class="fas fa-tools me-2"></i>Admin Panel</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+                {% endif %}
+            </ul>
+</div>
+<!-- ... rest of the existing code ... -->
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" 
+                   data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="icon-circle bg-teal-100 text-teal-700" style="width: 32px; height: 32px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="ms-2 d-none d-lg-inline">{{user}}</span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <div class="dropdown-header d-flex align-items-center gap-2">
+                            <div class="icon-circle bg-gray-100 text-gray-700" style="width: 24px; height: 24px;">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <span class="fw-medium">{{user}}</span>
+                        </div>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    {% if user.is_authenticated %}
+                    <li>
+                        <a class="dropdown-item" href="{% url 'change-password' %}">
+                            <i class="fas fa-key me-2"></i>Change Password
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt me-2"></i>Logout
+                        </a>
+                    </li>
+                    {% else %}
+                    <li>
+                        <a class="dropdown-item" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </li>
+        </ul>
+
+    </div>
+</nav>
+{% endif %}
+<!-- Content -->
+<main class="py-4">
+    <div class="container">
+        {% if messages %}
+        <div class="messages mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% block content %}
+        {% endblock %}
+    </div>
+</main>
+<!-- Bootstrap JS -->
+<script src="{% static 'js/jquery-3.7.1.js' %}"></script>
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/datatables.min.js' %}"></script>
+<script src="{% static 'js/popper.min.js' %}"></script>
+<script src="{% static 'js/chart.js' %}"></script>
+<script src="{% static 'js/sweetalert.min.js' %}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize dropdowns
+        var dropdowns = document.querySelectorAll('.dropdown-toggle');
+        dropdowns.forEach(function(dropdown) {
+            new bootstrap.Dropdown(dropdown, {
+                hover: false,
+                autoClose: true
+            });
+        });
+
+        // Add hover functionality for desktop
+        if (window.matchMedia('(min-width: 992px)').matches) {
+            var dropdownItems = document.querySelectorAll('.navbar .dropdown');
+            dropdownItems.forEach(function(dropdown) {
+                dropdown.addEventListener('mouseover', function() {
+                    var dropdownToggle = this.querySelector('.dropdown-toggle');
+                    var dropdownMenu = this.querySelector('.dropdown-menu');
+                    if (dropdownToggle && dropdownMenu) {
+                        dropdownToggle.setAttribute('aria-expanded', 'true');
+                        dropdownMenu.classList.add('show');
+                    }
+                });
+
+                dropdown.addEventListener('mouseleave', function() {
+                    var dropdownToggle = this.querySelector('.dropdown-toggle');
+                    var dropdownMenu = this.querySelector('.dropdown-menu');
+                    if (dropdownToggle && dropdownMenu) {
+                        dropdownToggle.setAttribute('aria-expanded', 'false');
+                        dropdownMenu.classList.remove('show');
+                    }
+                });
+            });
+        }
+
+        // Initialize tooltips
+        var tooltips = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        tooltips.forEach(function(tooltip) {
+            new bootstrap.Tooltip(tooltip);
+        });
+
+        // Handle mobile menu collapse
+        var navbarToggler = document.querySelector('.navbar-toggler');
+        var navbarCollapse = document.querySelector('.navbar-collapse');
+        
+        if (navbarToggler && navbarCollapse) {
+            navbarToggler.addEventListener('click', function() {
+                navbarCollapse.classList.toggle('show');
+            });
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', function(event) {
+                var isClickInside = navbarToggler.contains(event.target) || navbarCollapse.contains(event.target);
+                if (!isClickInside && navbarCollapse.classList.contains('show')) {
+                    navbarCollapse.classList.remove('show');
+                }
+            });
+        }
+    });
+</script>
+
+<script>
+    $(document).ready(function () {
+            $('table.display').DataTable({
+            order: [],
+                layout: {
+                topStart: {
+              buttons: [
+                'excel', 'pdf'
+              ]
+            },
+            topEnd: 'search',
+            bottomStart: 'info',
+            bottomEnd: 'paging'
+    }
+               });
+        });
+
+</script>
+
+{% block extra_js %}
+{% endblock %}
+{% block script %}
+{% endblock %}
+</body>
+</html>

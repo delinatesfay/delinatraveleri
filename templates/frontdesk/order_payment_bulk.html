@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-transparent py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-money-bill-wave me-2 text-success"></i>
+                            Bulk Order Payment
+                        </h5>
+                        <a href="{% url 'orderlist' %}" class="btn btn-outline-secondary btn-sm">Back to List</a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Pay {{ order_details|length }} selected order(s) with the same payment details.</p>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Agent</th>
+                                    <th class="text-end">Total</th>
+                                    <th class="text-end">Paid</th>
+                                    <th class="text-end">Remaining</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for d in order_details %}
+                                <tr>
+                                    <td>{{ d.order.id }}</td>
+                                    <td>{{ d.order.agent }}</td>
+                                    <td class="text-end">{% if sales_currency %}{{ sales_currency.symbol }}{% endif %}{{ d.order.amount }}</td>
+                                    <td class="text-end">{% if sales_currency %}{{ sales_currency.symbol }}{% endif %}{{ d.paid }}</td>
+                                    <td class="text-end fw-semibold">{% if sales_currency %}{{ sales_currency.symbol }}{% endif %}{{ d.remaining }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="text-end fw-bold">Total to Pay:</td>
+                                    <td class="text-end fw-bold">{% if sales_currency %}{{ sales_currency.symbol }}{% endif %}{{ total_remaining }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <form method="POST" action="{% url 'order-payment-bulk' %}" id="bulk-payment-form">
+                        {% csrf_token %}
+                        {% for d in order_details %}
+                        <input type="hidden" name="orders" value="{{ d.order.id }}">
+                        {% endfor %}
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">{{ form.paymentType.label }}</label>
+                                {{ form.paymentType }}
+                                {% if form.paymentType.errors %}<div class="invalid-feedback d-block">{{ form.paymentType.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ form.check_num.label }}</label>
+                                {{ form.check_num }}
+                                {% if form.check_num.errors %}<div class="invalid-feedback d-block">{{ form.check_num.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">{{ form.invoice_prefix.label }}</label>
+                                {{ form.invoice_prefix }}
+                                {% if form.invoice_prefix.errors %}<div class="invalid-feedback d-block">{{ form.invoice_prefix.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check me-2"></i>Process Payment for {{ order_details|length }} Order(s)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

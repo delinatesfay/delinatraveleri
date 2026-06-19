@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header">
+            <h3>Job Order Details</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Invoice Number:</strong> {{ joborder.invoice_number }}</p>
+                    <p><strong>Date:</strong> {{ joborder.invoice_date }}</p>
+                    <p><strong>Payer:</strong> {{ joborder.payer_name }}</p>
+                    <p><strong>Agency:</strong> {{ joborder.agency }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Currency:</strong> {{ joborder.currency }}</p>
+                    <p><strong>Amount:</strong> {{ joborder.amount }}</p>
+                    <p><strong>Payment Method:</strong> {{ joborder.get_payment_method_display }}</p>
+                    {% if joborder.cheque_number %}
+                    <p><strong>Cheque Number:</strong> {{ joborder.cheque_number }}</p>
+                    {% endif %}
+                </div>
+                <div class="col-12">
+                    <p><strong>Description:</strong> {{ joborder.description }}</p>
+                    <p><strong>Status:</strong> {{ joborder.get_status_display }}</p>
+                    <p><strong>Created By:</strong> {{ joborder.created_by }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <a href="{% url 'invoice:joborder-list' %}" class="btn btn-secondary">Back to List</a>
+            <a href="#" class="btn btn-primary">Print Invoice</a>
+            {% if joborder.status == 'pending' %}
+            <a href="#" class="btn btn-success">Mark as Paid</a>
+            {% endif %}
+            {% if perms.invoice.void_joborder and joborder.status != 'void' %}
+            <a href="#" class="btn btn-danger" onclick="return confirm('Are you sure you want to void this job order?')">Void</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

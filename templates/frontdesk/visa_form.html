@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="container">
+  <div class="card">
+    <div class="card-header bg-dark text-white">
+      <h5 class="mb-0">{% if visa.pk %}Edit{% else %}Create{% endif %} Visa Information</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+              <label for="full_name">Full Name:</label>
+              <input type="text" class="form-control" id="full_name" name="full_name" value="{{ visa.full_name }}" required>
+            </div>
+            <div class="form-group">
+              <label for="phone_number">Phone No:</label>
+              <input type="text" class="form-control" id="phone_number" name="phone_number" value="{{ visa.phone_number }}" required>
+            </div>
+            <div class="form-group">
+              <label for="country">Country:</label>
+              <input type="text" class="form-control" id="country" name="country" value="{{ visa.country }}">
+            </div>
+            <div class="form-group">
+              <label for="visa_type">Visa Type:</label>
+              <input type="text" class="form-control" id="visa_type" name="visa_type" value="{{ visa.visa_type }}">
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="form-group">
+              <label for="visa_value">Visa Value:</label>
+              <input type="text" class="form-control" id="visa_value" name="visa_value" value="{{ visa.visa_value }}">
+            </div>
+            <div class="form-group">
+              <label for="visa_payment">Visa Payment:</label>
+              <input type="text" class="form-control" id="visa_payment" name="visa_payment" value="{{ visa.visa_payment }}">
+            </div>
+              <div class="form-group">
+              <label for="remarks">Remark:</label>
+              <input type="text" class="form-control" id="remarks" name="remarks" value="{{ visa.remarks }}">
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a href="{% url 'visa-list' %}" class="btn btn-secondary">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+    </div>
+{% endblock %}

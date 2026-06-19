@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5" id="printArea">
+    <div class="row mb-4">
+        <div class="col">
+            <h2>EXPENSE INVOICE</h2>
+            <strong>Invoice #:</strong> {{ invoice.invoice_number }}<br>
+            <strong>Date:</strong> {{ expense.created_at }}<br>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h5>Payment Details</h5>
+            <strong>Bank:</strong> {{ bank }}<br>
+            <strong>Payment Method:</strong> {{ expense.payment_method }}<br>
+            {% if expense.cheque_num %}
+            <strong>Cheque Number:</strong> {{ expense.cheque_num }}<br>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h5>Expense Details</h5>
+            <strong>Type:</strong> {{ expense.expense_type }}<br>
+            <strong>Description:</strong> {{ expense.description }}<br>
+            <strong>Amount:</strong> {{ currency.symbol }} {{ expense.paid_amount }}<br>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col">
+            <p><small>Created by: {{ expense.created_by }}</small></p>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-3 no-print">
+    <button onclick="window.print()" class="btn btn-primary">Print Invoice</button>
+    <a href="{% url 'expense-list' %}" class="btn btn-secondary">Back to List</a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        .no-print {
+            display: none;
+        }
+        #printArea {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h3>Exchange Details</h3>
+    <div class="card">
+        <div class="card-body">
+            <dl class="row">
+                <dt class="col-sm-3">Name</dt>
+                <dd class="col-sm-9">{{ exchange.name }}</dd>
+
+                <dt class="col-sm-3">Date</dt>
+                <dd class="col-sm-9">{{ exchange.created_at }}</dd>
+
+                <dt class="col-sm-3">From Currency</dt>
+                <dd class="col-sm-9">{{ exchange.from_currency }}</dd>
+
+                <dt class="col-sm-3">From Bank</dt>
+                <dd class="col-sm-9">{{ exchange.from_bank_balance.bank.name }}</dd>
+
+                <dt class="col-sm-3">Amount</dt>
+                <dd class="col-sm-9">{{ exchange.amount }}</dd>
+
+                <dt class="col-sm-3">Rate</dt>
+                <dd class="col-sm-9">{{ exchange.rate }}</dd>
+
+                <dt class="col-sm-3">To Currency</dt>
+                <dd class="col-sm-9">{{ exchange.to_currency }}</dd>
+
+                <dt class="col-sm-3">To Bank</dt>
+                <dd class="col-sm-9">{{ exchange.to_bank_balance.bank.name }}</dd>
+
+                <dt class="col-sm-3">Exchanged Amount</dt>
+                <dd class="col-sm-9">{{ exchange.exchanged_amount }}</dd>
+
+                <dt class="col-sm-3">Description</dt>
+                <dd class="col-sm-9">{{ exchange.description }}</dd>
+
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9">{% if exchange.is_void %}Void{% else %}Active{% endif %}</dd>
+
+                <dt class="col-sm-3">Created By</dt>
+                <dd class="col-sm-9">{{ exchange.created_by }}</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a href="{% url 'currency-exchange-list' %}" class="btn btn-secondary">Back to List</a>
+        {% if not exchange.is_void and perms.backdesk.void_exchange %}
+            <a href="{% url 'void-exchange' exchange.pk %}" class="btn btn-danger" 
+               onclick="return confirm('Are you sure you want to void this exchange?')">Void Exchange</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

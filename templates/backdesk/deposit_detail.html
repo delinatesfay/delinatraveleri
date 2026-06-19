@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>Deposit Detail</h1>
+    <dl class="row">
+        <dt class="col-sm-3">Name</dt>
+        <dd class="col-sm-9">{{ deposit.created_at }}</dd>
+
+        <dt class="col-sm-3">Purpose</dt>
+        <dd class="col-sm-9">{{ deposit.purpose }}</dd>
+
+        <dt class="col-sm-3">Amount</dt>
+        <dd class="col-sm-9">{{ deposit.amount }}</dd>
+
+        <dt class="col-sm-3">Bank</dt>
+        <dd class="col-sm-9">{{ deposit.bank }}</dd>
+
+        <dt class="col-sm-3">Deposit Method</dt>
+        <dd class="col-sm-9">{{ deposit.deposit_method }}</dd>
+
+        <dt class="col-sm-3">Created By</dt>
+        <dd class="col-sm-9">{{ deposit.created_by }}</dd>
+    </dl>
+
+    <a href="{% url 'deposit-list' %}" class="btn btn-secondary">Back to list</a>
+    {% if perms.backdesk.void_deposit %}
+    <a href="{% url 'void-deposit' deposit.pk %}" class="btn btn-danger">Void</a>
+    {% endif%}
+</div>
+{% endblock %}

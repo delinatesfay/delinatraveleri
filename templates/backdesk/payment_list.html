@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Payment List{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        margin-bottom: 20px;
+    }
+    .card-body {
+        padding: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mb-4">Payment List</h2>
+            <form id="filterForm" method="GET" action=".">
+                <div class="form-row row">
+                    <div class="form-group col-md-3">
+                        <label for="agencySelect">Select Agency:</label>
+                        <select class="form-control mb-4" id="agencySelect" name="agency">
+                            <option value="">Choose an agency...</option>
+                            {% for agency in agencies %}
+                                <option value="{{ agency.name }}" name="{{ agency.name }}" {% if request.GET.agency == agency.name %}selected{% endif %}>{{ agency.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label for="startDate">Start Date:</label>
+                        <input type="date" class="form-control" id="startDate" name="start_date" value='{{ start_date|date:"Y-m-d" }}'>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label for="endDate">End Date:</label>
+                        <input type="date" class="form-control" id="endDate" name="end_date" value='{{ end_date|date:"Y-m-d" }}'>
+                    </div>
+                    <div class="form-group col-md-3 align-self-center">
+                        <button type="submit" class="btn btn-outline-primary" id="filterButton">Filter</button>
+                    </div>
+                </div>
+            </form>
+            {% for agency_data in payment_list %}
+                <div class="card agency-card mb-4" data-agency="{{ agency_data.name }}">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">{{ agency_data.name }}</h4>
+                        <div>
+                            <span class="badge bg-light text-dark me-2">Deposit: {{ agency_data.deposit_balance }}</span>
+                            <a href="{% url 'agency_deposit_topup_for_agency' agency_data.agency_id %}" class="btn btn-sm btn-outline-light">Add to Deposit</a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                        <table class="table table-bordered table-striped table-hover align-middle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Service Type</th>
+                                    <th>Name</th>
+                                    <th>Amount/Cost</th>
+                                    <th>Payment</th>
+                                    <th>P.V</th>
+                                    <th>Description</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ticket in agency_data.tickets %}
+                                    <tr>
+                                        <td>{{ticket.created_at}}</td>
+                                        <td>Ticket</td>
+                                        <td>{{ ticket.customer.name }}</td>
+                                        <td>{{ ticket.value }}</td>
+                                        <td>
+                                            {% if ticket.payment_source == 'deposit' %}Deposit{% else %}Purchase Order{% endif %}
+                                        </td>
+                                        <td>
+                                            {% for payment in ticket.item_id.payment_set.all %}
+                                                {{ payment.invoice_number|default:"—" }}{% if not forloop.last %}, {% endif %}
+                                            {% empty %}
+                                                0
+                                            {% endfor %}
+                                        </td>
+                                        <td>{{ ticket.remarks }}</td>
+                                        <td>{{ ticket.date }}</td>
+                                        <td>
+                                            {% if ticket.is_paid %}
+                                                {% for payment in ticket.item_id.payment_set.all %}
+                                                    {% if payment.status == 'voided' %}
+                                                    {% elif payment.status == 'paid' %}
+                                                        <button class="btn btn-sm btn-success">Paid</button>
+                                                        {% if payment.invoice_number %}<span class="badge bg-secondary">{{ payment.invoice_number }}</span>{% endif %}
+                                                        {% if ticket.payment_source == 'deposit' %}<span class="badge bg-info ms-1">Deposit</span>{% endif %}
+                                                        {% if perms.backdesk.void_payment %}
+                                                        <a href="{% url 'void_payment' payment_id=payment.id %}" class="btn btn-sm btn-danger">Void</a>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <a href="{% url 'create_payment' item=ticket.item_id.id value=ticket.value service='ticket' agency=ticket.agency.id %}" class="btn btn-warning">Pay</a>
+                                                    {% endif %}
+                                                {% empty %}
+                                                    <span class="badge bg-secondary">Paid (Deposit)</span>
+                                                {% endfor %}
+                                            {% else %}
+                                                <a href="{% url 'create_payment' item=ticket.item_id.id value=ticket.value service='ticket' agency=ticket.agency.id %}" class="btn btn-warning">Pay</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td>No tickets sold</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                {% endfor %}
+                                {% for visa in agency_data.visas %}
+                                    <tr>
+                                        <td>{{visa.created_at}}</td>
+                                        <td>Visa</td>
+                                        <td>{{ visa.customer.name }}</td>
+                                        <td>{{ visa.value }}</td>
+                                        <td>
+                                            {% if visa.payment_source == 'deposit' %}Deposit{% else %}Purchase Order{% endif %}
+                                        </td>
+                                        <td>
+                                            {% for payment in visa.item_id.payment_set.all %}
+                                                {{ payment.invoice_number|default:"—" }}{% if not forloop.last %}, {% endif %}
+                                            {% empty %}
+                                                0
+                                            {% endfor %}
+                                        </td>
+                                        <td>{{ visa.remarks }}</td>
+                                        <td>{{ visa.date }}</td>
+                                        <td>
+                                            {% if visa.is_paid %}
+                                                {% for payment in visa.item_id.payment_set.all %}
+                                                    {% if payment.status == 'voided' %}
+                                                    {% elif payment.status == 'paid' %}
+                                                        <button class="btn btn-sm btn-success">Paid</button>
+                                                        {% if payment.invoice_number %}<span class="badge bg-secondary">{{ payment.invoice_number }}</span>{% endif %}
+                                                        {% if visa.payment_source == 'deposit' %}<span class="badge bg-info ms-1">Deposit</span>{% endif %}
+                                                        {% if perms.backdesk.void_payment %}
+                                                        <a href="{% url 'void_payment' payment_id=payment.id %}" class="btn btn-sm btn-danger">Void</a>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <a href="{% url 'create_payment' item=visa.item_id.id value=visa.value service='visa' agency=visa.agency.id %}" class="btn btn-warning">Pay</a>
+                                                    {% endif %}
+                                                {% empty %}
+                                                    <span class="badge bg-secondary">Paid (Deposit)</span>
+                                                {% endfor %}
+                                            {% else %}
+                                                <a href="{% url 'create_payment' item=visa.item_id.id value=visa.value service='visa' agency=visa.agency.id %}" class="btn btn-warning">Pay</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td>No visas processed</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                {% endfor %}
+                                {% for other in agency_data.others %}
+                                    <tr>
+                                        <td>{{other.created_at}}</td>
+                                        <td>Other Service</td>
+                                        <td>{{ other.customer.name }}</td>
+                                        <td>{{ other.value }}</td>
+                                        <td>
+                                            {% if other.payment_source == 'deposit' %}Deposit{% else %}Purchase Order{% endif %}
+                                        </td>
+                                        <td>
+                                            {% for payment in other.item_id.payment_set.all %}
+                                                {{ payment.invoice_number|default:"—" }}{% if not forloop.last %}, {% endif %}
+                                            {% empty %}
+                                                0
+                                            {% endfor %}
+                                        </td>
+                                        <td>{{ other.remarks }}</td>
+                                        <td>{{ other.date }}</td>
+                                        <td>
+                                            {% if other.is_paid %}
+                                                {% for payment in other.item_id.payment_set.all %}
+                                                    {% if payment.status == 'voided' %}
+                                                    {% elif payment.status == 'paid' %}
+                                                        <button class="btn btn-sm btn-success">Paid</button>
+                                                        {% if payment.invoice_number %}<span class="badge bg-secondary">{{ payment.invoice_number }}</span>{% endif %}
+                                                        {% if other.payment_source == 'deposit' %}<span class="badge bg-info ms-1">Deposit</span>{% endif %}
+                                                        {% if perms.backdesk.void_payment %}
+                                                        <a href="{% url 'void_payment' payment_id=payment.id %}" class="btn btn-sm btn-danger">Void</a>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <a href="{% url 'create_payment' item=other.item_id.id value=other.value service='other' agency=other.agency.id %}" class="btn btn-warning">Pay</a>
+                                                    {% endif %}
+                                                {% empty %}
+                                                    <span class="badge bg-secondary">Paid (Deposit)</span>
+                                                {% endfor %}
+                                            {% else %}
+                                                <a href="{% url 'create_payment' item=other.item_id.id value=other.value service='other' agency=other.agency.id %}" class="btn btn-warning">Pay</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% empty %}
+                                    <tr>
+                                        <td>No other services provided</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var agencySelect = document.getElementById('agencySelect');
+
+        function filterCards() {
+            var selectedAgency = agencySelect.value;
+            var agencyCards = document.querySelectorAll('.agency-card');
+            agencyCards.forEach(function(card) {
+                var cardAgency = card.getAttribute('data-agency');
+                card.style.display = (selectedAgency === '' || selectedAgency === cardAgency) ? 'block' : 'none';
+            });
+        }
+
+        agencySelect.addEventListener('change', filterCards);
+        // When landing with ?agency=Name, filter to that agency
+        if (agencySelect.value) filterCards();
+    });
+</script>
+{% endblock %}

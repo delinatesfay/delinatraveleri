@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+  <h3>Agent Information</h3>
+
+  <table class="display table table-bordered" id='' style="width:100%;">
+
+    <thead class="table-dark">
+      <tr>
+        <th>Created At</th>
+        <th>Agent Name</th>
+        <th>Agent Phone Number</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for agent in agent_list %}
+        <tr>
+          <td>{{ agent.created_at }}</td>
+          <td>{{ agent.name }}</td>
+          <td>{{ agent.phone_number }}</td>
+          <td>
+            {% if perms.frontdesk.change_agent %}
+            <a href="{% url 'agent-update' agent.pk %}" class="btn btn-sm btn-success"><i class="fas fa-edit"></i></a>
+            {% endif %}
+            {% if perms.frontdesk.delete_agent %}
+            <a href="{% url 'agent-delete' agent.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td>No agent information available</td>
+          <td></td>
+          <td></td>
+          <td></td>
+
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if perms.frontdesk.add_agent %}
+  <a href="{% url 'agent-create' %}" class="btn btn-primary">Add Agent</a>
+  {% endif %}
+</div>
+{% endblock %}
+{% block script %}
+<script>
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+    </script>
+     {% include "messages.html" %}
+{% endblock %}

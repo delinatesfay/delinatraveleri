@@ -1,0 +1,21 @@
+{% load static %}
+<div class="print-header mb-4">
+    <div class="row align-items-center">
+        <div class="col-auto">
+            {% if company_info.logo %}
+                <img src="{{ company_info.logo.url }}" alt="{{ company_info.name }}" style="max-height: 100px;">
+            {% endif %}
+        </div>
+        <div class="col">
+            <h2 class="mb-1">{{ company_info.name|default:"Travel Agency" }}</h2>
+            {% if company_info %}
+                <div class="small text-muted">
+                    {% if company_info.address %}<div>{{ company_info.address }}</div>{% endif %}
+                    {% if company_info.phone %}<div>Tel: {{ company_info.phone }}</div>{% endif %}
+                    {% if company_info.email %}<div>Email: {{ company_info.email }}</div>{% endif %}
+                    {% if company_info.tin_number %}<div>TIN: {{ company_info.tin_number }}</div>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>

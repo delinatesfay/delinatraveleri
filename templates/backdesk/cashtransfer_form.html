@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="card">
+    <div class="card-header bg-dark text-white">
+      <h5 class="mb-0">{% if cashtransfer.pk %}Edit{% else %}Add{% endif %} Cash Transfer Information</h5>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+              {{form}}
+              <button type="submit" class="btn btn-primary">Save</button>
+            <a href="{% url 'cashtransfer-list' %}" class="btn btn-secondary">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{%block script%}
+<script>
+    $("#id_from_account").empty()
+    $("#id_to_account").empty()
+    function currency_selected(input){
+
+        var  currency = $("#id_currency");
+
+        const id = $("#id_currency option:selected").val();
+        var urlString = "{% url 'get_bankbalance' '3' %}".replace('3',id) ;
+
+
+        if( id != 0 ){
+        $.ajax({
+              url: urlString ,
+              type:'get',
+
+              success:function(data){
+
+               $("#id_from_account").empty()
+               $("#id_to_account").empty()
+
+              var ele_1 = document.getElementById("id_from_account")
+              var ele_2 = document.getElementById("id_to_account")
+              for (x in data){
+               ele_1.innerHTML = ele_1.innerHTML + '<option value="'+data[x]+'">'+x+'</option>';
+               ele_2.innerHTML = ele_2.innerHTML + '<option value="'+data[x]+'">'+x+'</option>';
+              }
+           },
+
+       failure:function(data){
+              alert('got an error dude');
+       }
+    });
+
+        }
+        else{
+    $("#id_bank_balance").empty()
+
+        }
+
+    }
+
+</script>
+{% endblock %}

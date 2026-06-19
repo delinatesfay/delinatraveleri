@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h3>{% if form.instance.pk %}Edit{% else %}New{% endif %} Payment Voucher</h3>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label>Invoice Date</label>
+                    {{ form.invoice_date }}
+                </div>
+                <div class="mb-3">
+                    <label>Payee Name</label>
+                    {{ form.payee_name }}
+                </div>
+                <div class="mb-3">
+                    <label>Currency</label>
+                    {{ form.currency }}
+                </div>
+                <div class="mb-3">
+                    <label>Bank Account</label>
+                    {{ form.bank_balance }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label>Payment Method</label>
+                    {{ form.payment_method }}
+                </div>
+                <div class="mb-3">
+                    <label>Cheque Number</label>
+                    {{ form.cheque_number }}
+                </div>
+                <div class="mb-3">
+                    <label>Amount</label>
+                    {{ form.amount }}
+                </div>
+                <div class="mb-3">
+                    <label>Authorized By</label>
+                    {{ form.authorized_by }}
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="mb-3">
+                    <label>Description</label>
+                    {{ form.description }}
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{% url 'invoice:voucher-list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#id_currency').change(function() {
+        let currencyId = $(this).val();
+        if (currencyId) {
+            $.ajax({
+                url: '/get-bank-balances/' + currencyId + '/',
+                type: 'GET',
+                success: function(data) {
+                    let bankSelect = $('#id_bank_balance');
+                    bankSelect.empty();
+                    bankSelect.append('<option value="">Select Bank Balance</option>');
+                    for (let bank in data) {
+                        bankSelect.append(`<option value="${data[bank]}">${bank}</option>`);
+                    }
+                }
+            });
+        }
+    });
+
+    $('#id_payment_method').change(function() {
+        if ($(this).val() === 'cheque') {
+            $('#id_cheque_number').parent().show();
+        } else {
+            $('#id_cheque_number').parent().hide();
+        }
+    }).trigger('change');
+});
+</script>
+{% endblock %}
+{% endblock %}

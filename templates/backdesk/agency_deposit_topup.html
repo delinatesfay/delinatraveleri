@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Add to Agency Deposit</h2>
+    <form method="post" class="needs-validation" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Add to Deposit</button>
+        <a href="{% url 'payments' %}" class="btn btn-secondary">Back to Payment List</a>
+    </form>
+</div>
+{% endblock %}

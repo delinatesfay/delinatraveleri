@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="container text-center">
+        <div class="card text-center">
+            <div class="card-header">
+                Void Expense Information
+            </div>
+            <div class="card-body">
+
+                    <h5 class="card-title">Are you sure you want to delete the agency information for {{ agency.name }}?</h5>
+
+                    <a href="{% url 'void-expense' object %}" class="btn btn-danger">Void</a>
+                    <a href="{% url 'expense-list'  %}" class="btn btn-secondary">Cancel</a>
+
+            </div>
+
+        </div>
+    </div>
+{% endblock %}

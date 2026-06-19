@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>{{ view.object.pk|yesno:"Edit Expense,Create Expense" }}</h1>
+    <div class="mb-3">
+                    <label for="currency" class="form-label">Currency:</label>
+                    <select class="form-control" id="currency" onchange="return currency_selected(this)">
+                        <option value="" selected>---------</option>
+                        {% for c in currency %}
+                        <option value="{{c.id}}">{{c.name}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+    <form method="post" class="needs-validation" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{% url 'expense-list' %}" class="btn btn-secondary">Back to list</a>
+    </form>
+</div>
+{% endblock %}
+
+{%block script%}
+<script>
+    $("#id_bank_balance").empty()
+    function currency_selected(input){
+
+        var  currency = $("#currency");
+
+        const id = $("#currency option:selected").val();
+        var urlString = "{% url 'get_bankbalance' '3' %}".replace('3',id) ;
+
+
+        if( id != 0 ){
+        $.ajax({
+              url: urlString ,
+              type:'get',
+
+              success:function(data){
+
+               $("#id_bank_balance").empty()
+
+              var ele = document.getElementById("id_bank_balance")
+              for (x in data){
+               ele.innerHTML = ele.innerHTML + '<option value="'+data[x]+'">'+x+'</option>';
+              }
+           },
+
+       failure:function(data){
+              alert('got an error dude');
+       }
+    });
+
+        }
+        else{
+    $("#id_bank_balance").empty()
+
+        }
+
+    }
+
+</script>
+{% endblock %}

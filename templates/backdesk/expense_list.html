@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <form class="my-2" style="float:right;" method="GET" action="{% url 'expense-list' %}">
+    <label for="start_date">Start Date:</label>
+    <input type="date" name="start_date" value="{{ start_date }}" id="start_date">
+
+    <label for="end_date">End Date:</label>
+    <input type="date" name="end_date" value="{{ end_date }}" id="end_date">
+
+    <input class="print-no" type="submit" value="Apply Filters">
+</form>
+    <h3>Expense List</h3><br>
+    <table class="display table">
+        <thead class="table-dark">
+        <th>Date</th>
+        <th>Name</th>
+        <th>Paid Amount</th>
+        <th>Currency</th>
+        <th>Expense Type</th>
+        <th>Actions</th>
+        </thead>
+        <tbody>
+        {% for expense in expenses %}
+            <tr>
+
+                <td>{{ expense.created_at }}</td>
+                <td>{{ expense.name }}</td>
+                <td>{{ expense.paid_amount }}</td>
+                <td>{{ expense.currency }}</td>
+                <td>{{ expense.expense_type }}</td>
+
+                <td>
+                    <a href="{% url 'expense-detail' expense.pk %}" class="btn btn-warning btn-sm">Detail</a>
+
+                    {% if not expense.is_void %}
+                        {% if perms.backdesk.void_expense %}
+                            <a href="{% url 'confirm-void-expense' expense.pk %}" class="btn btn-sm btn-danger">Void</a>
+            {% if expense.invoice_number %}<span class="badge bg-secondary">{{ expense.invoice_number }}</span>{% endif %}
+
+                        {% endif %}
+                    {% else %}
+                        <button href="" class="btn btn-sm btn-info">Void</button>
+                    {% endif %}
+
+
+
+                </td>
+            </tr>
+        {% empty %}
+        <tr>
+          <td >No Expenses available</td>
+           <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+
+
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'expense-create' %}" class="btn btn-primary mb-3">Create New Expense</a>
+
+</div>
+{% endblock %}
+
+{% block script %}
+    {% include "messages.html" %}
+{% endblock %}

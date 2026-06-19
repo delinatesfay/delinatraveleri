@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Payment{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2 class="mb-4">Create Payment{{name}}</h2>
+            <div class="mb-3">
+                    <label for="customer_name" class="form-label">Customer Name:</label>
+                    <input type="text" class="form-control" id="customer_name" value="{{ customer_name }}" readonly>
+                </div>
+            <div class="mb-3">
+                    <label for="currency" class="form-label">Currency:</label>
+                    <input type="text" class="form-control" id="currency_display" value="{% if sales_currency %}{{ sales_currency.name }}{% else %}—{% endif %}" readonly>
+                    <input type="hidden" id="currency" value="{% if sales_currency %}{{ sales_currency.id }}{% endif %}">
+                </div>
+
+            <form method="post" enctype="multipart/form-data" onsubmit="submitPaymentForm(event);">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary">Submit</button>
+                <a href="{% url 'payments' %}" class="btn btn-secondary ml-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+
+<script>
+    function removeDisabled() {
+        // enable disabled fields before submit
+        $('select:disabled').each(function () {
+            $(this).removeAttr('disabled');
+        });
+        $('input:disabled').each(function () {
+            $(this).removeAttr('disabled');
+        });
+    }
+
+    function submitPaymentForm(event) {
+        event.preventDefault();
+        removeDisabled();
+
+        const form = event.target;
+        const formData = new FormData(form);
+
+        $.ajax({
+            url: form.action,
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            success: function (response) {
+                if (response.print_url) {
+                    window.open(response.print_url, '_blank');
+                }
+                if (response.redirect_url) {
+                    window.location.href = response.redirect_url;
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Error processing payment:', error);
+                alert('Error processing payment. Please try again.');
+            }
+        });
+    }
+</script>
+
+<script>
+    var rate = {{ rate|default:1 }};
+    var amount_dollar = $('#id_amount').val();
+    // Airline payments use only sales currency; bank balance options are already filtered in the form
+    (function() {
+        var id = $("#currency").val();
+        if (id) {
+            var urlString = "{% url 'get_bankbalance' '3' %}".replace('3', id);
+            $.get(urlString).done(function(data) {
+                var ele = document.getElementById("id_bank_balance");
+                if (ele) {
+                    ele.innerHTML = '<option value="">---------</option>';
+                    for (var x in data) {
+                        ele.innerHTML = ele.innerHTML + '<option value="'+data[x]+'">'+x+'</option>';
+                    }
+                }
+            });
+        }
+    })();
+</script>
+
+{% endblock %}
+
+

@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Order Details Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-transparent py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 text-gray-900">
+                            <i class="fas fa-file-invoice-dollar me-2 text-primary"></i>
+                            Order Payment
+                        </h5>
+                        <span class="badge bg-primary">Order #{{ order.id }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Left Column -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Agent</label>
+                                <div class="form-control-static fw-medium">{{ order.agent }}</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Exchange Rate</label>
+                                <div class="form-control-static fw-medium">{{ order.rate }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Column -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Total Amount</label>
+                                <div class="form-control-static fw-medium">{% if sales_currency %}{{ sales_currency.symbol }}{% else %}${% endif %}{{ order.amount }}</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Paid Amount</label>
+                                <div class="form-control-static fw-medium">{% if sales_currency %}{{ sales_currency.symbol }}{% else %}${% endif %} {{ paid_amount }}</div>
+                            </div>
+                            
+                            <!-- Unpaid Amount (sales currency only) -->
+                            <div class="bg-light rounded p-3">
+                                <label class="form-label text-muted mb-2">Unpaid Amount</label>
+                                <div class="input-group">
+                                    {% if sales_currency %}<span class="input-group-text">{{ sales_currency.symbol }}</span>{% else %}<span class="input-group-text">$</span>{% endif %}
+                                    <input type="text" class="form-control bg-white" id="unpaid_amount"
+                                           value="{{ unpaid_amount }}" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form Card -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-transparent py-3">
+                    <h5 class="mb-0 text-gray-900">
+                        <i class="fas fa-money-bill-wave me-2 text-success"></i>
+                        Payment Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                        <form action="{% url 'order-payment' order.id %}" method="POST" id="payment-form" onsubmit="submitPaymentForm(event)">
+                            {% csrf_token %}
+                        
+                        <!-- Hidden Fields -->
+                        {% for field in transaction_form %}
+                            {% if field.label == 'Order' or field.label == 'Created by' or field.label == 'Rate' %}
+                                {{ field.as_hidden }}
+                            {% endif %}
+                        {% endfor %}
+
+                        <div class="row g-3">
+                        {% for field in transaction_form %}
+                            {% if field.label != 'Order' and field.label != 'Created by' and field.label != 'Rate' %}
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="form-label">{{ field.label }}</label>
+                                            {% if field.name == 'currency' and sales_currency %}<div class="form-control-plaintext">{{ sales_currency.name }}</div><input type="hidden" name="currency" value="{{ sales_currency.pk }}">{% else %}{{ field }}{% endif %}
+                                            {% if field.help_text %}
+                                                <div class="form-text">{{ field.help_text }}</div>
+                                            {% endif %}
+                                            {% if field.errors %}
+                                                <div class="invalid-feedback">{{ field.errors|join:", " }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-check me-2"></i>Process Payment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+function calculateAmount(input) {
+    // Single sales currency: amount to pay is the unpaid amount
+    const unpaid = parseFloat($('#unpaid_amount').val()) || 0;
+    $('#id_amount').val(unpaid.toFixed(2));
+}
+
+function submitPaymentForm(event) {
+    event.preventDefault();
+    const form = event.target;
+    const formData = new FormData(form);
+
+    // Submit form via AJAX
+    $.ajax({
+        url: form.action,
+        method: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+            // If there's a print URL, open it in a new tab
+            if (response.print_url) {
+                window.open(response.print_url, '_blank');
+            }
+            
+            // Redirect to the order list
+            if (response.redirect_url) {
+                window.location.href = response.redirect_url;
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('Error processing payment:', error);
+            alert('Error processing payment. Please try again.');
+        }
+    });
+}
+
+// Initialize the form with correct amount on load (single sales currency)
+$(document).ready(function() {
+    const unpaidEl = document.getElementById('unpaid_amount');
+    if (unpaidEl) {
+        var unpaid = parseFloat(unpaidEl.value) || 0;
+        $('#id_amount').val(unpaid.toFixed(2));
+    }
+});
+</script>
+{% endblock %}

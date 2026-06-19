@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}
+Update Visa
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    {{form.errors|striptags}}
+
+    <div class="row mb-3">
+        <div class="col-md-8">
+
+                    <div class="card shadow mb-2">
+                        <div class="card-header py-2 bg-dark text-white">
+                            <p class=" m-0 font-weight-bold">Visa Sales</p>
+
+                        </div>
+                        <div class="card-body small" id="box">
+                            <form  method="POST" onsubmit="validate()">
+                                {% csrf_token %}
+                                <div class="row">
+
+                                    {% for field in form %}
+                                     {% if  forloop.counter0|divisibleby:4  %}
+                                           {% if forloop.counter0 == 0 %}
+                                           <div class="col-md-4">
+                                           {% else %}
+                                           </div>
+                                           <div class="col-md-4">
+                                               {% endif %}
+
+                                       {% endif %}
+                                          <div class="form-group my-1"><label  class="mb-1"><strong>{{field.label}} :</strong></label>
+                                                   {{field}}
+                                          </div>
+
+                                        {% endfor %}
+                                               <button class="btn btn-primary btn-small w-100 mt-4" type="submit">update</button>
+
+                                          </div>
+                                    </div>
+
+                            </form>
+                        </div>
+                    </div>
+        </div>
+
+
+
+
+        <div class="col-sm-4 col-md-4 ">
+
+
+            <div class=" mt-4 pt-1">
+                <div class="card ">
+
+                    <div class="card-header">
+                        <p class="m-0 font-weight-bold">Customer Profile
+                        </p>
+
+                    </div>
+                    <div class="card-body">
+                        <form id="customer_form">
+
+
+
+                            <div class="form-group my-1">
+                                <label class="mb-1"><strong>Passport Number :</strong></label>
+                                <input class="form-control" id="id_passport_number" onchange="checkCustomer(this)">
+
+                            </div>
+                            <div class="form-group my-1">
+                                <label class="mb-1"><strong>Name :</strong></label>
+                                <input class="form-control" id="id_name">
+
+                            </div>
+                            <div class="form-group my-1">
+                                <label class="mb-1"><strong>Phone Number :</strong></label>
+                                <input class="form-control" id="id_phone_number">
+
+                            </div>
+
+
+                        </form>
+                    </div>
+
+                </div>
+
+            <br>
+
+
+        </div>
+
+        </div>
+    </div>
+
+{% endblock %}
+
+{% block script %}
+
+<script>
+
+
+function validate() {
+
+
+        //enable disabled fields
+
+        $('select:disabled').each(function () {
+            $(this).removeAttr('disabled');
+        });
+
+
+
+
+
+}
+
+function checkCustomer(input){
+      var tel = input.value;
+ // Make the AJAX request to fetch the product details
+        clearForm("customer_form");
+      $.ajax({
+			url: `/get-customer/${tel}/`,
+        type: 'GET',
+        success: function(data) {
+          // Handle the response data
+
+          $('#id_customer').val(data.id);
+
+          // Update the customer form
+          $('#id_passport_number').val(data.passport_number)
+          $('#id_name').val(data.name)
+          $('#id_phone_number').val(data.phone_number)
+
+        },
+        error: function(xhr, status, error) {
+          // Handle the error
+          alert("No customer exits");
+
+
+        }
+      });
+}
+
+function clearForm(formId){
+    var form = document.getElementById(formId);
+    form.reset();
+
+}
+
+  </script>
+{% endblock %}

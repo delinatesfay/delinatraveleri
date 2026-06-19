@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Filter Form -->
+    <div class="row mb-4 print-no">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="form-inline">
+                        <div class="input-group flex-wrap">
+                            <label class="input-group-text">Start Date:</label>
+                            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+                            <label class="input-group-text">End Date:</label>
+                            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="window.print()">
+                                <i class="fas fa-print"></i> Print
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="text-center mb-4"><b>Income Statement</b></h2>
+    <p class="text-center text-muted small">
+        Period: {{ start_date }} to {{ end_date }}. Amounts are shown in original currency.
+    </p>
+
+    <!-- Summary cards: per currency -->
+    <div class="row mb-4">
+        {% for currency, revenue_val, expense_val, net_val in summary_per_currency %}
+        <div class="col-md-4 col-lg-2 mb-2">
+            <div class="card h-100">
+                <div class="card-body text-center py-3">
+                    <h6 class="card-title text-secondary">{{ currency.name }}</h6>
+                    <p class="text-success mb-0 small">Revenue</p>
+                    <strong class="text-success">{{ revenue_val|floatformat:2 }}</strong>
+                    <p class="text-danger mb-0 small mt-1">Expenses</p>
+                    <strong class="text-danger">{{ expense_val|floatformat:2 }}</strong>
+                    <hr class="my-2">
+                    <p class="mb-0 small">Net</p>
+                    <strong class="{% if net_val >= 0 %}text-success{% else %}text-danger{% endif %}">{{ net_val|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Income statement table: Revenue and Expenses by currency -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Line</th>
+                            {% for currency in currencies %}
+                            <th class="text-end">{{ currency.name }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for label, values, is_heading in table_rows %}
+                        <tr class="{% if is_heading %}fw-bold{% endif %} {% if label == 'Revenue' %}table-success{% elif label == 'Expenses' %}table-danger{% elif label == 'Net income' %}table-info{% endif %}">
+                            <td>{% if not is_heading %}<span class="ps-3">{% endif %}{{ label }}{% if not is_heading %}</span>{% endif %}</td>
+                            {% for val in values %}
+                            <td class="text-end">{{ val|floatformat:2 }}</td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <p class="small text-muted">
+        <i class="fas fa-info-circle"></i> Revenue = customer collections (orders) plus agency prepaid top-ups recorded in the sales currency. Expenses = agency payments + operating expenses. Amounts are shown in original currency only.
+    </p>
+</div>
+
+<style>
+    @media print {
+        .btn, .input-group, .card .card-body form { display: none !important; }
+        .card { border: 1px solid #dee2e6 !important; }
+    }
+    .text-end { text-align: right !important; }
+</style>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="container py-4">
+        {{ form.errors|striptags }}
+
+        <div class="row mb-3">
+            <div class="col">
+                <div class="col">
+                    <div class="card shadow mb-2">
+                        <div class="card-header py-2 bg-dark text-white">
+                            <p class=" m-0 font-weight-bold">Visa Detail</p>
+
+                        </div>
+                        <div class="card-body small" id="box">
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="full_name" class="form-label">Full Name:</label>
+                                            <input type="text" class="form-control" id="full_name"
+                                                   value="{{ visa.full_name }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="phone_number" class="form-label">Phone_number:</label>
+                                            <input type="text" class="form-control" id="phone_number"
+                                                   value="{{ visa.phone_number }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="visa_type" class="form-label">Visa Type:</label>
+                                            <input type="text" class="form-control" id="visa_type"
+                                                   value="{{ visa.visa_type }}" readonly>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="col-md-6">
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="visa_value" class="form-label">Visa Value:</label>
+                                            <input type="text" class="form-control" id="visa_value"
+                                                   value="{{ visa.visa_value }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="visa_payment" class="form-label">Visa Payment:</label>
+                                            <input type="text" class="form-control" id="visa_payment"
+                                                   value="{{ visa.visa_payment }}" readonly>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label for="remarks" class="form-label">Remark:</label>
+                                            <input type="text" class="form-control" id="remarks"
+                                                   value="{{ visa.remarks }}" readonly>
+                                        </div>
+                                    </form>
+
+                                    <a href="{% url 'visa-update' visa.id %}"
+                                       class="btn btn-primary ">Edit</a>
+
+                                    <a href="{% url 'visa-delete' visa.id %}"
+                                       class="btn btn-danger">Delete</a>
+                                    <a href="{% url 'visa-list' %}"
+                                       class="btn btn-success">Back to List</a>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+{% endblock %}

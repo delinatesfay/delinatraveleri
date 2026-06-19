@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container ">
+    <div class="row ">
+
+        <h3 >Are you sure you want to void this order?</h3>
+        <div class="col-sm-8 col-md-8 ">
+
+
+            <div class=" mt-2 pt-1">
+
+                <div class="card ">
+                    <div class="col">
+                        <div class="card-header">
+                            <p class="m-0 font-weight-bold">Confirm Void Order</p>
+                        </div>
+                        <div class="card-body">
+                            <input hidden id="order_id" value="{{order_id}}">
+                            <label><strong>Current Rate:</strong></label>
+                            <input class="form-control" disabled value="{{rate}}">
+                            {% for field in order_form %}
+
+                            <div class="form-group my-1"><label class="mb-1"><strong>{{field.label}}
+                                :</strong></label>
+                                {{field}}
+
+                            </div>
+
+
+                            {% endfor %}
+                            <a href="{% url 'orderlist' %}" class="btn btn-outline-secondary col-md-3 my-2">Back to List</a>
+                            <a href="{% url 'delete-order'  order_id %}" class="btn btn-danger">Void Order</a>
+                        </div>
+
+                    </div>
+
+
+                </div>
+                <br>
+
+
+            </div>
+
+        </div>
+
+
+        <div class="card p-0">
+            <div class="card-header">
+                <p class="m-0 ">Current Order Items</p>
+            </div>
+            <div class="card-body px-0">
+                <table class="table table-responsive table-striped" id="order_table">
+                    <thead>
+                    <tr class="">
+                        <th class="py-0">Full Name</th>
+                        <th class="py-0">Passport Number</th>
+                        <th class="py-0">Phone Number</th>
+                        <th class="py-0">Service</th>
+                        <th class="py-0">Agency</th>
+                        <th class="py-0">Value</th>
+                        <th class="py-0">Price</th>
+
+
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for k,value in items.items %}
+
+                    {% for item in value %}
+                    <tr>
+                        <td class="py-0">{{item.customer}}</td>
+                        <td class="py-0">{{item.customer.passport_number}}</td>
+                        <td class="py-0">{{item.customer.phone_number}}</td>
+                        <td class="py-0">{{k}}</td>
+                        <td class="py-0">{{item.agency}}</td>
+                        <td class="py-0">{{item.value}}</td>
+                        <td class="py-0">{{item.payment}}</td>
+
+
+                    </tr>
+                    {% endfor %}
+                    {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+
+    </div>
+    {% endblock %}
+
+    {% block script %}
+
+    <script>
+
+        $(document).ready(function(){
+
+          $("#btn_ticket").click(function(){
+            $("#visa_area").collapse('hide');
+            $("#other_area").collapse('hide');
+            $("#ticket_area").collapse('show');
+            $("#btn_visa").removeClass('btn-primary');
+            $("#btn_other").removeClass('btn-primary');
+            $("#btn_ticket").addClass('btn-primary');
+
+
+          });
+          $("#btn_visa").click(function(){
+
+            $("#ticket_area").collapse('hide');
+            $("#other_area").collapse('hide');
+            $("#visa_area").collapse('show');
+
+            $("#btn_ticket").removeClass('btn-primary');
+            $("#btn_other").removeClass('btn-primary');
+            $("#btn_visa").addClass('btn-primary');
+
+          });
+          $("#btn_other").click(function(){
+
+            $("#ticket_area").collapse('hide');
+            $("#visa_area").collapse('hide');
+            $("#other_area").collapse('show');
+
+            $("#btn_ticket").removeClass('btn-primary');
+            $("#btn_visa").removeClass('btn-primary');
+            $("#btn_other").addClass('btn-primary');
+          });
+        });
+
+    </script>
+    {% csrf_token %}
+    <script>
+        const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    </script>
+    <script>
+        var update_item_id= 0 ;
+        var table_row_count = 0
+        var all_data = {}
+        var others_data = []
+        var visa_data = []
+        var ticket_data = []
+
+        //set variables and the table counter
+
+
+
+
+        function deleteRow(row_count,form_id){
+            console.log(table_row_count);
+            table_row_count = table_row_count - 1
+            var empty = 0
+            if (table_row_count == 0 ){
+                empty=1;
+               }
+            //delete record from DB
+            $.ajax({
+                    url: `/delete-item/${row_count}/${form_id}/${empty}`,
+                type: 'GET',
+
+                success: function(data) {
+                  // Handle the response data
+
+                  console.log("item deleted")
+                   $(`table#order_table tr#r_${row_count}`).remove();
+
+                    if(form_id === 'other_form'){
+                        var index = others_data.findIndex(row => row.table_id === row_count);
+                        delete others_data[index];
+
+                    }
+                    else if(form_id === 'visa_form'){
+                        var index = visa_data.findIndex(row => row.table_id === row_count);
+                        delete visa_data[index];
+                    }
+                    else if(form_id === 'ticket_form'){
+                        var index = ticket_data.findIndex(row => row.table_id === row_count);
+                        delete ticket_data[index];
+                    }
+
+
+                },
+                error: function(xhr, status, error) {
+                  // Handle the error
+                  alert("Error")
+
+
+                }
+              });
+
+
+        }
+
+        function checkCustomer(input){
+              var tel = input.value;
+         // Make the AJAX request to fetch the product details
+                clearForm("customer_form");
+              $.ajax({
+                    url: `/get-customer/${tel}/`,
+                type: 'GET',
+                success: function(data) {
+                  // Handle the response data
+
+                  clearForm("customer_form");
+
+                  $('#id_customer').val(data.id);
+
+                  $('#id_ticket-customer').val(data.id);
+
+                  $('#id_visa-customer').val(data.id);
+                  // Update the customer form
+                  $('#id_passport_number').val(data.passport_number)
+                  $('#id_name').val(data.name)
+                  $('#id_phone_number').val(data.phone_number)
+
+                },
+                error: function(xhr, status, error) {
+                  // Handle the error
+                  alert("No customer exits");
+
+
+                }
+              });
+              console.log(getAllData());
+        }
+
+
+    </script>
+    {% endblock %}

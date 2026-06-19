@@ -1,0 +1,44 @@
+/* Inter Font */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 400;
+    src: local('Inter Regular'), local('Inter-Regular'),
+         url('../fonts/inter/Inter-Regular.woff2') format('woff2'),
+         url('../fonts/inter/Inter-Regular.woff') format('woff');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 500;
+    src: local('Inter Medium'), local('Inter-Medium'),
+         url('../fonts/inter/Inter-Medium.woff2') format('woff2'),
+         url('../fonts/inter/Inter-Medium.woff') format('woff');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 600;
+    src: local('Inter SemiBold'), local('Inter-SemiBold'),
+         url('../fonts/inter/Inter-SemiBold.woff2') format('woff2'),
+         url('../fonts/inter/Inter-SemiBold.woff') format('woff');
+}
+
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 700;
+    src: local('Inter Bold'), local('Inter-Bold'),
+         url('../fonts/inter/Inter-Bold.woff2') format('woff2'),
+         url('../fonts/inter/Inter-Bold.woff') format('woff');
+}
+
+/* Font optimization */
+* {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+

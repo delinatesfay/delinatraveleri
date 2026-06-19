@@ -1,0 +1,20 @@
+
+<!-- Messages -->
+
+{% for message in messages %}
+    <script>
+        var m = "{{ message|safe }}";
+        {% if message.tags == 'success' %}
+            swal("Perfect!", m, "success");
+        {% elif message.tags == 'error' %}
+            swal("Error!", m, "error");
+        {% elif message.tags == 'warning' %}
+            swal("Warning!", m, "warning");
+        {% elif message.tags == 'info' %}
+            swal("Info", m, "info");
+        {% endif %}
+    </script>
+{% endfor %}
+
+
+

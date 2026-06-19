@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <h1>Ticket Sales</h1>
+    <div class="container-fluid table-responsive">
+        <table class=" display table table-bordered nowrap" style="width: 100%;">
+
+
+            <thead class="table-dark">
+            <tr>
+                <th>Full Name</th>
+                <th>Sector</th>
+                <th>Airline</th>
+                <th>Travel Date</th>
+                <th>Return Date</th>
+                <th>PNR</th>
+                <th>Ticket Type</th>
+                <th>Ticket Number</th>
+                <th>Phone Number</th>
+                <th>Agent</th>
+                <th>Ticket Value</th>
+                <th>Ticket Pax Value</th>
+                <th>Remarks</th>
+                <th>Actions</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                {% for ticket in ticketsale_list %}
+                    <td>{{ ticket.full_name }}</td>
+                    <td>{{ ticket.sector }}</td>
+                    <td>{{ ticket.airline }}</td>
+                    <td>{{ ticket.travel_date }}</td>
+                    <td>{{ ticket.return_date }}</td>
+                    <td>{{ ticket.PNR }}</td>
+                    <td>{{ ticket.ticket_type }}</td>
+                    <td>{{ ticket.ticket_number }}</td>
+                    <td>{{ ticket.phone_number }}</td>
+                    <td>{{ ticket.agent }}</td>
+                    <td>{{ ticket.ticket_value }}</td>
+                    <td>{{ ticket.ticket_pax_value }}</td>
+                    <td>{{ ticket.remarks }}</td>
+                    <td>
+                        <a href="{% url 'ticketsale-detail' ticket.pk %}"
+                           class="btn btn-sm btn-outline-primary">View</a>
+                    </td>
+                    {% if can_mark_as_paid and not ticket.is_paid %}
+                        <td>
+                           <!-- <a href="{% url 'mark_ticketsale_as_paid' ticket.id %}"
+                               class="btn btn-sm btn-outline-danger">Pay</a> -->
+                            <a href="{% url 'paxpayment-create' ticket.id %}"
+                               class="btn btn-sm btn-outline-danger">Pay</a>
+                        </td>
+                    {% else %}
+                        <td>
+                            <button class="btn btn-sm btn-outline-success">Paid</button>
+                        </td>
+                    {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td>No Ticket Sale information available</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+    <a href="{% url 'ticketsale-create' %}" class="btn btn-primary">Add Ticket</a>
+
+{% endblock %}

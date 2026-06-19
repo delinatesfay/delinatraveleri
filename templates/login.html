@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --teal-primary: #008080;
+        --teal-light: #00a3a3;
+        --teal-dark: #006666;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-light));
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+  }
+
+  .login-card {
+      display: flex;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 32px 0 rgba(0, 77, 77, 0.37);
+      overflow: hidden;
+      width: 100%;
+      max-width: 900px;
+      height: 600px;
+      margin: auto;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+  }
+    .agency-image-container {
+        width: 50%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .agency-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .glass-container {
+        width: 50%;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .login-title {
+        color: white;
+        text-align: center;
+        margin-bottom: 30px;
+        font-weight: 600;
+        text-shadow: 2px 2px 4px rgba(0, 51, 51, 0.3);
+    }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+        padding: 12px;
+        color: white;
+        margin-bottom: 20px;
+    }
+
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.25);
+        box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+        border-color: white;
+        color: white;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    label {
+        color: white;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .btn-login {
+        background: var(--teal-dark);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 10px;
+        width: 100%;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-login:hover {
+        background: var(--teal-light);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .alert-danger {
+        background: rgba(220, 53, 69, 0.2);
+        border: 1px solid rgba(220, 53, 69, 0.3);
+        color: white;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .login-card {
+        position: static;
+        transform: none;
+        height: auto;
+        max-width: 400px;
+        margin: 20px auto;
+    }
+        .agency-image-container {
+            width: 100%;
+            height: 200px;
+        }
+        .glass-container {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-card">
+    <div class="agency-image-container">
+        {% if company_info.logo %}
+            <img src="{{ company_info.logo.url }}" alt="{{ company_info.name }}">
+        {% else %}
+            <img src="{% static 'images/agency-logo.jpg' %}" alt="Agency Logo">
+        {% endif %}
+    </div>
+    <div class="glass-container">
+        <h1 class="login-title">{{ company_info.name|default:"Travel Agency" }}</h1>
+        <h3 class="login-title">Welcome Back</h3>
+        {% if form.errors %}
+        <div class="alert alert-danger" role="alert">
+            {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                    <p class="mb-0">{{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <p class="mb-0">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" class="form-control" id="username" name="username" required 
+                       placeholder="Enter your username">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" class="form-control" id="password" name="password" required
+                       placeholder="Enter your password">
+            </div>
+            <button type="submit" class="btn btn-login">Sign In</button>
+        </form>
+    </div>
+</div>
+{% block script %}
+    {% include "messages.html" %}
+{% endblock %}
+{% endblock %}
+
+    

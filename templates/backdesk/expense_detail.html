@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1>Expense Detail</h1>
+    <dl class="row">
+        <dt class="col-sm-3">Name</dt>
+        <dd class="col-sm-9">{{ expense.name }}</dd>
+
+        <dt class="col-sm-3">Payment Date</dt>
+        <dd class="col-sm-9">{{ expense.payment_date }}</dd>
+
+        <dt class="col-sm-3">Paid Amount</dt>
+        <dd class="col-sm-9">{{ expense.paid_amount }}</dd>
+
+        <dt class="col-sm-3">Payment Method</dt>
+        <dd class="col-sm-9">{{ expense.payment_method }}</dd>
+
+        <dt class="col-sm-3">Currency</dt>
+        <dd class="col-sm-9">{{ expense.currency }}</dd>
+
+        <dt class="col-sm-3">Description</dt>
+        <dd class="col-sm-9">{{ expense.description }}</dd>
+
+        <dt class="col-sm-3">Created At</dt>
+        <dd class="col-sm-9">{{ expense.created_at }}</dd>
+
+        <dt class="col-sm-3">Created By</dt>
+        <dd class="col-sm-9">{{ expense.created_by }}</dd>
+    </dl>
+
+    <div class="card-footer">
+        <a href="{% url 'expense-list' %}" class="btn btn-secondary">Back to list</a>
+        {% if perms.backdesk.void_expense %}
+        <a href="{% url 'void-expense' expense.pk %}" class="btn btn-danger">Void</a>
+        {% endif%}
+        {% if object.invoice_number %}
+        <span class="badge bg-secondary">Invoice: {{ object.invoice_number }}</span>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <form class="my-2" style="float:right;" method="GET">
+        <label for="start_date">Start Date:</label>
+        <input type="date" name="start_date" value="{{ start_date }}" id="start_date">
+
+        <label for="end_date">End Date:</label>
+        <input type="date" name="end_date" value="{{ end_date }}" id="end_date">
+
+        <input type="submit" value="Apply Filters" class="btn btn-primary btn-sm">
+    </form>
+
+    <h3>Currency Exchange List</h3>
+    <a href="{% url 'currency-exchange-create' %}" class="btn btn-success mb-3">New Exchange</a>
+    
+    <table class="display table">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>From Currency</th>
+                <th>Amount</th>
+                <th>Rate</th>
+                <th>To Currency</th>
+                <th>Exchanged Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for exchange in exchanges %}
+            <tr {% if exchange.is_void %}class="table-secondary"{% endif %}>
+                <td>{{ exchange.created_at }}</td>
+                <td>{{ exchange.name }}</td>
+                <td>{{ exchange.from_currency }}</td>
+                <td>{{ exchange.amount }}</td>
+                <td>{{ exchange.rate }}</td>
+                <td>{{ exchange.to_currency }}</td>
+                <td>{{ exchange.exchanged_amount }}</td>
+                <td>{% if exchange.is_void %}Void{% else %}Active{% endif %}</td>
+                <td>
+                    <a href="{% url 'currency-exchange-detail' exchange.pk %}" class="btn btn-info btn-sm">Detail</a>
+                    {% if not exchange.is_void and perms.backdesk.void_exchange %}
+                        <a href="{% url 'void-exchange' exchange.pk %}" class="btn btn-danger btn-sm" 
+                           onclick="return confirm('Are you sure you want to void this exchange?')">Void</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h3>New Loan Transaction</h3>
+    <form method="post" id="loanForm">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_name">Name</label>
+                    {{ form.name }}
+                </div>
+
+                <div class="mb-3">
+                    <label>Currency</label>
+                    <select class="form-control" id="currency" name="currency">
+                        <option value="">Select Currency</option>
+                        {% for currency in currencies %}
+                            <option value="{{ currency.id }}">{{ currency.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label>Bank Balance</label>
+                    {{ form.bank_balance }}
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label>Transaction Type</label>
+                    {{ form.transaction_type }}
+                </div>
+
+                <div class="mb-3">
+                    <label>Amount</label>
+                    {{ form.amount }}
+                </div>
+
+                <div class="mb-3">
+                    <label>Description</label>
+                    {{ form.description }}
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{% url 'loan-transaction-list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+$(document).ready(function() {
+    $('#currency').change(function() {
+        let currencyId = $(this).val();
+        if (currencyId) {
+            $.ajax({
+                url: '/get-bank-balances/' + currencyId + '/',
+                type: 'GET',
+                success: function(data) {
+                    let bankSelect = $('#id_bank_balance');
+                    bankSelect.empty();
+                    bankSelect.append('<option value="">Select Bank Balance</option>');
+                    for (let bank in data) {
+                        bankSelect.append(`<option value="${data[bank]}">${bank}</option>`);
+                    }
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

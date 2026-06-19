@@ -1,0 +1,58 @@
+@media print {
+  .print-no {
+    display: none !important;
+  }
+  nav.navbar,
+  .navbar {
+    display: none !important;
+  }
+  .container {
+    max-width: 100% !important;
+  }
+  body {
+    padding: 0 !important;
+  }
+  main .container {
+    padding: 0 !important;
+  }
+  main .py-4 {
+    padding-top: 0 !important;
+  }
+  .card {
+    border: 1px solid #dee2e6 !important;
+    box-shadow: none !important;
+  }
+  .card-header {
+    background-color: #f8f9fa !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .table th {
+    background-color: #f8f9fa !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  a[href]:after {
+    content: none !important;
+  }
+  /* Hide DataTables controls */
+  .dataTables_wrapper .dataTables_filter,
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_paginate,
+  .dt-buttons,
+  .dataTables_wrapper .top {
+    display: none !important;
+  }
+  /* Hide messages/alerts */
+  .messages,
+  .alert {
+    display: none !important;
+  }
+  /* Sales report: show all tab content */
+  .nav-tabs {
+    display: none !important;
+  }
+  .tab-pane {
+    display: block !important;
+  }
+}

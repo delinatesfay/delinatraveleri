@@ -1,0 +1,1065 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="row ">
+
+
+<!--        <div class="alert alert-sussus alert-dismissible fade show"></div>-->
+        <div class="col-sm-8 ">
+
+            <div class="mb-4">
+                <div class="btn-group shadow-sm">
+                    <button class="btn btn-lg active" id="btn_ticket" type="button">
+                        <i class="fas fa-plane me-2"></i>Ticket
+                    </button>
+                    <button class="btn btn-lg" id="btn_visa" type="button">
+                        <i class="fas fa-passport me-2"></i>Visa
+                    </button>
+                    <button class="btn btn-lg" id="btn_other" type="button">
+                        <i class="fas fa-concierge-bell me-2"></i>Other
+                    </button>
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div class="alert alert-danger mb-4">
+                <div class="d-flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-circle mt-1"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="alert-heading mb-1">Please correct the following errors:</h6>
+                        <div>{{form.errors|striptags}}</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="row mb-3 collapse show " id="ticket_area">
+                <div class="col">
+                    <div class="col">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 py-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="icon-circle bg-teal-100 text-teal-700 me-3">
+                                            <i class="fas fa-plane"></i>
+                                        </div>
+                                        <h5 class="card-title mb-0">Ticket Sales</h5>
+                                    </div>
+                                    <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="#"><i class="fas fa-redo me-2"></i>Reset Form</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="fas fa-copy me-2"></i>Copy Last Entry</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-body p-4" id="box">
+                                <form id="ticket_form" onsubmit="return addOrder('ticket_form');">
+                                    <div class="row">
+                                        {% for field in ticket_form %}
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group mb-0">
+                                                <label class="form-label">{{field.label}}</label>
+                                                {{field}}
+                                                {% if field.help_text %}
+                                                <div class="form-text">{{field.help_text}}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="mt-3">
+                                        <button class="btn btn-primary w-100" id="addticket">
+                                            <i class="fas fa-plus me-2"></i>Add Ticket
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row mb-3 collapse" id="visa_area">
+                <div class="col">
+                    <div class="col">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 py-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="icon-circle bg-orange-100 text-orange-700 me-3">
+                                            <i class="fas fa-passport"></i>
+                                        </div>
+                                        <h5 class="card-title mb-0">Visa Application</h5>
+                                    </div>
+                                    <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="#"><i class="fas fa-redo me-2"></i>Reset Form</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="fas fa-copy me-2"></i>Copy Last Entry</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <form id="visa_form" onsubmit="return addOrder('visa_form');">
+                                    <div class="row">
+                                        {% for field in visa_form %}
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group mb-0">
+                                                <label class="form-label">{{ field.label }}</label>
+                                                {{ field }}
+                                                {% if field.help_text %}
+                                                <div class="form-text">{{field.help_text}}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="mt-3">
+                                        <button class="btn btn-primary w-100" id="addvisa">
+                                            <i class="fas fa-plus me-2"></i>Add Visa
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="row mb-3 collapse" id="other_area">
+                <div class="col">
+                    <div class="col">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-transparent border-0 py-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="icon-circle bg-teal-100 text-teal-700 me-3">
+                                            <i class="fas fa-concierge-bell"></i>
+                                        </div>
+                                        <h5 class="card-title mb-0">Additional Services</h5>
+                                    </div>
+                                    <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-ellipsis-v"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="#"><i class="fas fa-redo me-2"></i>Reset Form</a></li>
+                                        <li><a class="dropdown-item" href="#"><i class="fas fa-copy me-2"></i>Copy Last Entry</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <form id="other_form" onsubmit="return addOrder('other_form')">
+                                    <div class="row">
+                                        {% for field in other_form %}
+                                        <div class="col-md-4 mb-3">
+                                            <div class="form-group mb-0">
+                                                <label class="form-label">{{field.label}}</label>
+                                                {{field}}
+                                                {% if field.help_text %}
+                                                <div class="form-text">{{field.help_text}}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="mt-3">
+                                        <button class="btn btn-primary w-100" id="addother">
+                                            <i class="fas fa-plus me-2"></i>Add Service
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+
+        <div class="col-sm-4 col-md-4 ">
+
+
+            <div class=" mt-5 pt-1">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent border-0 py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-circle bg-orange-100 text-orange-700 me-3">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <h5 class="card-title mb-0">Customer Profile</h5>
+                            </div>
+                            <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#" onclick="openNewCustomerModal(); return false;"><i class="fas fa-user-plus me-2"></i>New Customer</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="$('#customer_search_input').focus(); return false;"><i class="fas fa-search me-2"></i>Search Customer</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Live search bar -->
+                        <div class="position-relative mb-3" id="customer_search_wrapper">
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent"><i class="fas fa-search text-muted"></i></span>
+                                <input type="text" id="customer_search_input" class="form-control"
+                                       placeholder="Name or passport number…" autocomplete="off">
+                                <button class="btn btn-outline-secondary" type="button"
+                                        onclick="openNewCustomerModal()" title="Add new customer">
+                                    <i class="fas fa-user-plus"></i>
+                                </button>
+                            </div>
+                            <div id="customer_search_dropdown"
+                                 class="list-group shadow-sm position-absolute w-100"
+                                 style="display:none; z-index:1050; top:100%; left:0; max-height:240px; overflow-y:auto;">
+                            </div>
+                        </div>
+
+                        <!-- Selected customer panel -->
+                        <div id="customer_selected_panel" class="border rounded p-3 bg-light d-none">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <p class="mb-1 fw-semibold" id="disp_customer_name"></p>
+                                    <p class="mb-1 text-muted small">
+                                        <i class="fas fa-passport me-1"></i><span id="disp_customer_passport"></span>
+                                    </p>
+                                    <p class="mb-0 text-muted small">
+                                        <i class="fas fa-phone me-1"></i><span id="disp_customer_phone"></span>
+                                    </p>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        onclick="clearCustomerSelection()" title="Clear selection">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Empty state -->
+                        <div id="customer_empty_panel" class="text-center text-muted py-3">
+                            <i class="fas fa-user-circle fa-2x mb-2 d-block text-muted opacity-50"></i>
+                            <small>Search above or add a new customer</small>
+                        </div>
+
+                        <!-- Hidden form — keeps clearForm() / checkCustomer() compatible -->
+                        <form id="customer_form" class="d-none">
+                            <input id="id_passport_number" name="passport_number" type="text" class="form-control">
+                            <input id="id_name"            name="name"            type="text" class="form-control">
+                            <input id="id_phone_number"    name="phone_number"    type="text" class="form-control">
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-header bg-transparent border-0 py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="icon-circle bg-teal-100 text-teal-700 me-3">
+                                    <i class="fas fa-file-invoice"></i>
+                                </div>
+                                <h5 class="card-title mb-0">Order Details</h5>
+                            </div>
+                            <div class="badge bg-teal-100 text-teal-700 px-3 py-2">
+                                <i class="fas fa-exchange-alt me-2"></i>Rate: {{rate}}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="order_form">
+                            <input id="order_id" hidden value="">
+                            {% for field in order_form %}
+                            <div class="form-group mb-3">
+                                <label class="form-label">{{field.label}}</label>
+                                {{field}}
+                                {% if field.help_text %}
+                                <div class="form-text">{{field.help_text}}</div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </form>
+                    </div>
+                </div>
+
+
+            </div>
+            <br>
+
+
+        </div>
+
+    </div>
+         <hr class="py-1">
+
+
+
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-transparent border-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <div class="icon-circle bg-orange-100 text-orange-700 me-3">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <h5 class="card-title mb-0">Order Items</h5>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-filter me-2"></i>Filter
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-download me-2"></i>Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="order_table">
+                            <thead>
+                                <tr>
+                                    <th>Customer Name</th>
+                                    <th>Service Type</th>
+                                    <th class="text-end">Price</th>
+                                    <th class="text-center" style="width: 100px;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end mt-4">
+                <button class="btn btn-primary" type="button" onclick="closeOrder('Order is Closed')">
+                    <i class="fas fa-check me-2"></i>Complete Order
+                </button>
+            </div>
+
+
+</div>
+
+</div>
+
+<!-- New Customer Modal -->
+<div class="modal fade" id="newCustomerModal" tabindex="-1" aria-labelledby="newCustomerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newCustomerModalLabel">
+                    <i class="fas fa-user-plus me-2"></i>Add New Customer
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="new_customer_alert" class="alert d-none" role="alert"></div>
+                <div class="mb-3">
+                    <label class="form-label">Passport Number <span class="text-danger">*</span></label>
+                    <input type="text" id="new_passport_number" class="form-control" placeholder="e.g. A12345678">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                    <input type="text" id="new_customer_name" class="form-control" placeholder="Full name">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" id="new_customer_phone" class="form-control" placeholder="Optional">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveNewCustomer()">
+                    <i class="fas fa-save me-2"></i>Save Customer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block script %}
+
+<script>
+
+$(document).ready(function(){
+    // Initialize Bootstrap tabs
+    var tabList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tab"]'));
+    tabList.forEach(function(tabEl) {
+        new bootstrap.Tab(tabEl);
+    });
+
+    // Initialize dropdowns
+    var dropdownElementList = [].slice.call(document.querySelectorAll('[data-bs-toggle="dropdown"]'));
+    dropdownElementList.forEach(function(dropdownToggleEl) {
+        new bootstrap.Dropdown(dropdownToggleEl);
+    });
+
+    $("#btn_ticket").click(function(){
+        $("#visa_area").collapse('hide');
+        $("#other_area").collapse('hide');
+        $("#ticket_area").collapse('show');
+        $("#btn_visa").removeClass('active');
+        $("#btn_other").removeClass('active');
+        $("#btn_ticket").addClass('active');
+    });
+
+    $("#btn_visa").click(function(){
+        $("#ticket_area").collapse('hide');
+        $("#other_area").collapse('hide');
+        $("#visa_area").collapse('show');
+        $("#btn_ticket").removeClass('active');
+        $("#btn_other").removeClass('active');
+        $("#btn_visa").addClass('active');
+    });
+
+    $("#btn_other").click(function(){
+        $("#ticket_area").collapse('hide');
+        $("#visa_area").collapse('hide');
+        $("#other_area").collapse('show');
+        $("#btn_ticket").removeClass('active');
+        $("#btn_visa").removeClass('active');
+        $("#btn_other").addClass('active');
+    });
+
+    // ── Original ticket live search ───────────────────────────────────────────
+    // The Django <select> stays hidden (d-none) so its value is submitted normally.
+    // We inject a visible text search + dropdown above it.
+    var $originalSelect = $('#id_ticket-original_ticket');
+    var $originalWrapper = $originalSelect.closest('.col-md-4');
+
+    var $searchInput = $('<input type="text" class="form-control" id="ticket_search_input" placeholder="Type ticket no., PNR or customer name…" autocomplete="off">');
+    var $clearBtn = $('<button type="button" class="btn btn-sm btn-outline-secondary mt-1 d-none" id="ticket_search_clear">✕ Clear</button>');
+    var $dropdown = $('<div id="ticket_search_dropdown" class="list-group shadow-sm position-absolute w-100" style="display:none;z-index:1050;top:100%;left:0;max-height:220px;overflow-y:auto;"></div>');
+    var $searchWrapper = $('<div class="position-relative"></div>').append($searchInput).append($dropdown);
+    $originalWrapper.prepend($searchWrapper).append($clearBtn);
+
+    // Populate all ticket fields from a ticket data object
+    function selectOriginalTicket(t) {
+        $originalSelect.val(t.id);
+        $searchInput.val(t.label);
+        $clearBtn.removeClass('d-none');
+        $dropdown.hide();
+        if (t.sector)       $('#id_ticket-sector').val(t.sector);
+        if (t.agency)       $('#id_ticket-agency').val(t.agency);
+        if (t.PNR)          $('#id_ticket-PNR').val(t.PNR);
+        if (t.ticket_number) $('#id_ticket-ticket_number').val(t.ticket_number);
+        if (t.travel_date)  $('#id_ticket-travel_date').val(t.travel_date);
+        if (t.return_date)  $('#id_ticket-return_date').val(t.return_date);
+        if (t.remarks)      $('#id_ticket-remarks').val(t.remarks);
+    }
+
+    var ticketSearchTimer;
+    $searchInput.on('input', function () {
+        clearTimeout(ticketSearchTimer);
+        var q = $(this).val().trim();
+        if (q.length < 2) { $dropdown.hide(); return; }
+        ticketSearchTimer = setTimeout(function () {
+            $.get('/ticket-search/', {q: q}, function (data) {
+                $dropdown.empty();
+                if (data.results.length === 0) {
+                    $dropdown.append('<a class="list-group-item list-group-item-action disabled small text-muted">No tickets found</a>');
+                } else {
+                    data.results.forEach(function (t) {
+                        var $item = $('<a href="#" class="list-group-item list-group-item-action small"></a>').text(t.label);
+                        $item.on('click', function (e) {
+                            e.preventDefault();
+                            selectOriginalTicket(t);
+                        });
+                        $dropdown.append($item);
+                    });
+                }
+                $dropdown.show();
+            });
+        }, 250);
+    });
+
+    $clearBtn.on('click', function () {
+        $originalSelect.val('');
+        $searchInput.val('');
+        $clearBtn.addClass('d-none');
+    });
+
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('#ticket_search_input, #ticket_search_dropdown').length) {
+            $dropdown.hide();
+        }
+    });
+
+    // Show/hide original_ticket field and adjust payment label based on ticket_type
+    function onTicketTypeChange() {
+        var ticketType = $('#id_ticket-ticket_type').val();
+        var $paymentLabel = $('#id_ticket-payment').closest('.col-md-4').find('label');
+        if (ticketType === 'REISSUE' || ticketType === 'REFUND') {
+            $originalWrapper.show();
+        } else {
+            $originalWrapper.hide();
+            $originalSelect.val('');
+            $searchInput.val('');
+            $clearBtn.addClass('d-none');
+        }
+        if (ticketType === 'REFUND') {
+            $paymentLabel.text('Refund to Customer (enter as positive)');
+        } else {
+            $paymentLabel.text('Payment');
+        }
+    }
+
+    $('#id_ticket-ticket_type').on('change', onTicketTypeChange);
+    onTicketTypeChange();  // run on page load to set initial state
+
+    // Pre-fill ticket type + original ticket from URL params
+    // (?ticket_type=REISSUE&original_ticket=<id>)
+    var urlParamsTicket = new URLSearchParams(window.location.search);
+    var presetTicketType = urlParamsTicket.get('ticket_type');
+    if (presetTicketType) {
+        $('#id_ticket-ticket_type').val(presetTicketType).trigger('change');
+    }
+
+    var presetOriginalTicket = urlParamsTicket.get('original_ticket');
+    if (presetOriginalTicket) {
+        $.get('/get-ticket/' + presetOriginalTicket + '/', function (data) {
+            selectOriginalTicket(data);
+        }).fail(function () {
+            // fallback: at least show the label
+            var presetOriginalLabel = urlParamsTicket.get('original_label');
+            $originalSelect.val(presetOriginalTicket);
+            $searchInput.val(decodeURIComponent(presetOriginalLabel || presetOriginalTicket));
+            $clearBtn.removeClass('d-none');
+        });
+    }
+});
+
+</script>
+{% csrf_token %}
+<script>
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+</script>
+<script>
+var update_item_id= 0 ;
+var table_row_count = 0
+var all_data = {}
+var others_data = []
+var visa_data = []
+var ticket_data = []
+
+
+
+function addOrder(formId){
+
+
+    var inputs = $('#' + formId + ' .form-control');
+
+    var myFormObject = {};
+
+    var is_customer_valid=true
+    var is_valid=true
+    for (var i = 0; i < inputs.length; i++) {
+
+            if (i === 0){
+                myFormObject['name'] = inputs[i][inputs[i].selectedIndex].textContent;
+                        if(inputs[i][inputs[i].selectedIndex].textContent === "---------"){
+
+                                    is_customer_valid=false;
+            }
+
+            }
+            myFormObject[inputs[i].id] = inputs[i].value;
+
+
+    }
+
+
+    //load order
+    order_id = $('#order_id').val()
+    var order ;
+    if(order_id != ""){
+        //same order
+        if ( $('#id_agent').val()  === ""){
+                is_valid=false;
+
+         }
+        order = {"same":"True","order_id":order_id}
+
+
+    }
+
+    else if ( $('#id_agent').val()  === ""){
+        is_valid=false;
+
+
+    }else {
+
+        var agent = $('#id_agent').val();
+
+        order = {"same":"False","agent": agent}
+    }
+    console.log(order);
+    if(is_valid === false){
+
+            showMessage("Agent is not Selected",2);
+            return false;
+    }
+    if(is_customer_valid === false){
+
+            showMessage("Customer is not Selected",2);
+            return false;
+    }
+    else{
+    console.log(myFormObject);
+
+    placeOrder(myFormObject,order,formId)
+
+
+    clearForm(formId);
+    clearCustomerSelection();
+    //addRow(myFormObject,formId);
+    return false;
+    }
+
+
+
+}
+
+function clearForm(formId){
+    var form = document.getElementById(formId);
+    form.reset();
+
+}
+function addRow(data,form_id,table_row_count){
+    const name = data['name'];
+    var price = 0 ;
+    if(form_id === 'other_form'){
+          price=data['id_payment'];
+    }
+    else if(form_id === 'visa_form'){
+          price=data['id_visa-payment'];
+    }
+    else if(form_id === 'ticket_form'){
+          price=data['id_ticket-payment'];
+    }
+    console.log(form_id);
+$('#order_table > tbody:last-child').append(`
+    <tr id="r_${table_row_count}">
+        <td>${name}</td>
+        <td>${form_id.replace('_form', '').toUpperCase()}</td>
+        <td class="text-end">${new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price)}</td>
+        <td class="text-center">
+            <button onclick="deleteRow(${table_row_count},'${form_id}');" 
+                    class="btn btn-sm btn-outline-danger" 
+                    title="Delete item">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    </tr>
+`);
+
+
+}
+
+
+function deleteRow(row_count,form_id){
+    console.log(table_row_count);
+    table_row_count = table_row_count - 1
+    var empty = 0
+    if (table_row_count == 0 ){
+        empty=1;
+       }
+    //delete record from DB
+    $.ajax({
+			url: `/delete-item/${row_count}/${form_id}/${empty}`,
+        type: 'GET',
+
+        success: function(data) {
+          // Handle the response data
+
+          console.log("item deleted")
+           $(`table#order_table tr#r_${row_count}`).remove();
+
+            if(form_id === 'other_form'){
+                var index = others_data.findIndex(row => row.table_id === row_count);
+                delete others_data[index];
+
+            }
+            else if(form_id === 'visa_form'){
+                var index = visa_data.findIndex(row => row.table_id === row_count);
+                delete visa_data[index];
+            }
+            else if(form_id === 'ticket_form'){
+                var index = ticket_data.findIndex(row => row.table_id === row_count);
+                delete ticket_data[index];
+            }
+            if ( data['status'] == 0){
+                     closeOrder(data['msg']);
+            }
+        },
+        error: function(xhr, status, error) {
+          // Handle the error
+          alert("Error")
+
+
+        }
+      });
+
+
+}
+
+// ── Customer selection helpers ──────────────────────────────────────────────
+
+function selectCustomer(id, name, passport, phone) {
+    // Store in hidden form for clearForm() compatibility
+    $('#id_passport_number').val(passport);
+    $('#id_name').val(name);
+    $('#id_phone_number').val(phone);
+
+    // Populate all three service-form customer SELECTs
+    $('#id_customer').val(id);
+    $('#id_ticket-customer').val(id);
+    $('#id_visa-customer').val(id);
+
+    // Show the selected-customer panel
+    $('#disp_customer_name').text(name);
+    $('#disp_customer_passport').text(passport);
+    $('#disp_customer_phone').text(phone || '—');
+    $('#customer_selected_panel').removeClass('d-none');
+    $('#customer_empty_panel').addClass('d-none');
+
+    // Clear search box and dropdown
+    $('#customer_search_input').val('');
+    $('#customer_search_dropdown').hide();
+}
+
+function clearCustomerSelection() {
+    clearForm('customer_form');
+    $('#id_customer, #id_ticket-customer, #id_visa-customer').val('');
+    $('#customer_selected_panel').addClass('d-none');
+    $('#customer_empty_panel').removeClass('d-none');
+    $('#customer_search_input').val('').focus();
+}
+
+function checkCustomer(input) {
+    var passport = input.value.trim();
+    if (!passport) return;
+    $.ajax({
+        url: `/get-customer/${encodeURIComponent(passport)}/`,
+        type: 'GET',
+        success: function(data) {
+            selectCustomer(data.id, data.name, data.passport_number, data.phone_number);
+        },
+        error: function() {
+            showMessage('Customer does not exist', 2);
+        }
+    });
+}
+
+// ── Live customer search (name or passport) ──────────────────────────────────
+
+$(document).ready(function() {
+    var searchTimer;
+    $('#customer_search_input').on('input', function() {
+        clearTimeout(searchTimer);
+        var q = $(this).val().trim();
+        if (q.length < 2) {
+            $('#customer_search_dropdown').hide();
+            return;
+        }
+        searchTimer = setTimeout(function() {
+            $.get('/customer-search/', {q: q}, function(data) {
+                var $dd = $('#customer_search_dropdown').empty();
+                if (data.results.length === 0) {
+                    $dd.append(
+                        '<a class="list-group-item list-group-item-action disabled small text-muted">No customers found</a>'
+                    );
+                } else {
+                    data.results.forEach(function(c) {
+                        var $item = $('<a href="#" class="list-group-item list-group-item-action"></a>');
+                        $item.html(
+                            '<span class="fw-semibold">' + $('<span>').text(c.name).html() + '</span>' +
+                            ' <small class="text-muted">' + $('<span>').text(c.passport_number).html() + '</small>'
+                        );
+                        $item.on('click', function(e) {
+                            e.preventDefault();
+                            selectCustomer(c.id, c.name, c.passport_number, c.phone_number);
+                        });
+                        $dd.append($item);
+                    });
+                }
+                $dd.show();
+            });
+        }, 250);
+    });
+
+    // Close dropdown when clicking outside the search wrapper
+    $(document).on('click', function(e) {
+        if (!$(e.target).closest('#customer_search_wrapper').length) {
+            $('#customer_search_dropdown').hide();
+        }
+    });
+
+    // Auto-select customer from URL params (?passport=...)
+    var urlParams = new URLSearchParams(window.location.search);
+    var presetPassport = urlParams.get('passport');
+    if (presetPassport) {
+        $.get('/get-customer/' + encodeURIComponent(presetPassport) + '/', function(data) {
+            selectCustomer(data.id, data.name, data.passport_number, data.phone_number);
+        }).fail(function() {
+            $('#customer_search_input').val(presetPassport);
+        });
+    }
+});
+
+// ── New Customer modal ────────────────────────────────────────────────────────
+
+function openNewCustomerModal() {
+    $('#new_passport_number, #new_customer_name, #new_customer_phone').val('');
+    $('#new_customer_alert').addClass('d-none').text('').removeClass('alert-danger alert-success');
+    new bootstrap.Modal(document.getElementById('newCustomerModal')).show();
+}
+
+function saveNewCustomer() {
+    var passport = $('#new_passport_number').val().trim();
+    var name     = $('#new_customer_name').val().trim();
+    var phone    = $('#new_customer_phone').val().trim();
+
+    if (!passport || !name) {
+        $('#new_customer_alert')
+            .removeClass('d-none alert-success').addClass('alert-danger')
+            .text('Passport number and full name are required.');
+        return;
+    }
+
+    $('#btn_save_new_customer').prop('disabled', true);
+    $.ajax({
+        url: '/customer-create-ajax/',
+        type: 'POST',
+        headers: {'X-CSRFToken': csrftoken},
+        data: {passport_number: passport, name: name, phone_number: phone},
+        success: function(data) {
+            // Add the new customer as an option in all service-form SELECTs
+            var opt = new Option(data.name, data.id);
+            $('#id_customer, #id_ticket-customer, #id_visa-customer').append(opt.cloneNode(true));
+
+            selectCustomer(data.id, data.name, data.passport_number, data.phone_number);
+            bootstrap.Modal.getInstance(document.getElementById('newCustomerModal')).hide();
+            showMessage('Customer "' + data.name + '" added successfully.', 1);
+        },
+        error: function(xhr) {
+            var msg = 'Error saving customer.';
+            if (xhr.responseJSON && xhr.responseJSON.error) msg = xhr.responseJSON.error;
+            $('#new_customer_alert')
+                .removeClass('d-none alert-success').addClass('alert-danger')
+                .text(msg);
+        },
+        complete: function() {
+            $('#btn_save_new_customer').prop('disabled', false);
+        }
+    });
+}
+
+function getAllData(){
+  all_data = {"others":JSON.stringify(others_data),"visa":JSON.stringify(visa_data),"ticket":JSON.stringify(ticket_data)};
+  return (all_data);
+}
+
+function updateItem(form_id){
+
+    var inputs = $('#' + form_id + ' .form-control');
+
+    var myFormObject = {};
+    var is_valid=true
+    for (var i = 0; i < inputs.length; i++) {
+            if (i == 0){
+            myFormObject['name'] = inputs[i][inputs[i].selectedIndex].textContent;
+            }
+            myFormObject[inputs[i].id] = inputs[i].value;
+
+
+            if(inputs[i].value === ""){
+            is_valid=false;
+
+            }
+    }
+    if(is_valid === false){
+     return false;
+    }
+
+
+var orderData = {
+
+      "item_data": JSON.stringify(myFormObject),
+      "item_id": update_item_id,
+      "form_id": form_id,
+    };
+
+    // Send the order data to the server using AJAX
+    $.ajax({
+      url: '/update-item/',
+      type: 'POST',
+      headers:{
+      'X-CSRFToken': csrftoken
+      },
+      data: orderData,
+      success: function(data) {
+
+
+        // Display a success message or update the UI as needed
+        //showMessage("Order created",data['id']);
+         $(`table#order_table tr#r_${data['item_id']}`).remove();
+          addRow(myFormObject,form_id,data['item_id']);
+            if(form_id === 'other_form'){
+                var index = others_data.findIndex(row => row.table_id === data['item_id']);
+                delete others_data[index];
+                others_data.push(myFormObject)
+
+            }
+            else if(form_id === 'visa_form'){
+                var index = visa_data.findIndex(row => row.table_id === data['item_id']);
+                delete visa_data[index];
+
+                visa_data.push(myFormObject)
+            }
+            else if(form_id === 'ticket_form'){
+                var index = ticket_data.findIndex(row => row.table_id === data['item_id']);
+                delete ticket_data[index];
+
+                other_data.push(myFormObject)
+            }
+
+
+      },
+      error: function(xhr, status, error) {
+        // Handle the error
+        console.error('Error creating order:', error);
+        //showMessage(xhr.responseJSON.error,2);
+
+		// Clear the order items table
+        //clearOrderItems();
+        //showErrorMessage('Error placing the order. Please try again.');
+      }
+    });
+    clearForm(form_id);
+    clearCustomerSelection();
+    return false;
+}
+
+
+function placeOrder(item_data,order_data,form_id){
+    var orderData = {
+
+      "item_data": JSON.stringify(item_data),
+      "order_data": JSON.stringify(order_data),
+      "form_id": form_id,
+    };
+
+    // Send the order data to the server using AJAX
+    $.ajax({
+      url: '/create-order/',
+      type: 'POST',
+      headers:{
+      'X-CSRFToken': csrftoken
+      },
+      data: orderData,
+      success: function(data) {
+        // Handle the successful response
+        item_data['table_id'] = data['item_id'];
+
+        $('#order_id').val(data['id']);
+        $('#id_agent').val(data['agent']);
+        $('#id_amount').val(data['amount']);
+        if( form_id === "other_form"){
+
+         others_data.push(item_data);
+
+        }
+        else if( form_id === "visa_form"){
+         visa_data.push(item_data);
+
+        }
+        else if( form_id === "ticket_form"){
+         ticket_data.push(item_data);
+
+         }
+        addRow(item_data,form_id,data['item_id']);
+
+        table_row_count = table_row_count + 1
+        // Display a success message or update the UI as needed
+        //showMessage("Order created",data['id']);
+
+      },
+      error: function(xhr, status, error) {
+        // Handle the error
+        console.error('Error creating order:', error);
+        var errMsg = 'Error placing the order. Please try again.';
+        if (xhr.responseJSON && xhr.responseJSON.error) {
+          errMsg = xhr.responseJSON.error;
+          if (xhr.responseJSON.detail) {
+            errMsg += '\n' + xhr.responseJSON.detail;
+          }
+        }
+        showMessage(errMsg, 2);
+        // Clear the order items table only on server error
+        if (xhr.status >= 400) {
+          clearOrderItems();
+        }
+      }
+    });
+
+}
+
+
+function clearOrderItems() {
+  // Logic to clear the order items table
+  // ...
+  $('#order_table tbody tr').remove();
+
+
+}
+
+
+
+
+</script>
+
+
+
+<script>
+    function showMessage(message,type){
+
+        var m = message;
+        // show success message
+        if (type==1){
+        	swal("Perfect !", m, "success")
+        }
+        // show error message
+        else{
+        	swal("Error !", m, "error")
+        }
+
+       }
+</script>
+
+<script>
+    function closeOrder(msg){
+        showMessage(msg,1);
+        // reset table
+        clearOrderItems();
+        // reset forms
+    clearForm("ticket_form");
+    clearForm("visa_form");
+    clearForm("other_form");
+    clearForm("order_form");
+    clearCustomerSelection();
+    table_row_count = 0;
+
+    }
+</script>
+{% endblock %}

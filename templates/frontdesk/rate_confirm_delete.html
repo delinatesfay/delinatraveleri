@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="container text-center">
+        <div class="card text-center">
+            <div class="card-header">
+                Delete Rate Information
+            </div>
+            <div class="card-body">
+                {% if can_delete %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <h5 class="card-title">Are you sure you want to delete the rate information for {{ rate.currency }}:{{ rate.rate }}?</h5>
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                        <a href="{% url 'rate-list'  %}" class="btn btn-secondary">Cancel</a>
+                    </form>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <h5 class="card-title">Cannot Delete Rate</h5>
+                        <p>The rate <strong>{{ rate.currency }}:{{ rate.rate }}</strong> cannot be deleted because it is being used by:</p>
+                        <ul class="list-unstyled">
+                            <li><strong>{{ related_counts.orders }}</strong> orders</li>
+                            <li><strong>{{ related_counts.item_transactions }}</strong> item transactions</li>
+                            <li><strong>{{ related_counts.order_transactions }}</strong> order transactions</li>
+                        </ul>
+                        <p class="mt-3">
+                            <strong>Recommendation:</strong> Deactivate the rate instead of deleting it.
+                        </p>
+                        <div class="mt-3">
+                            {% if rate.is_active %}
+                                <a href="{% url 'rate-deactivate' rate.pk %}" class="btn btn-warning">Deactivate Rate</a>
+                            {% else %}
+                                <a href="{% url 'rate-reactivate' rate.pk %}" class="btn btn-success">Reactivate Rate</a>
+                            {% endif %}
+                            <a href="{% url 'rate-list' %}" class="btn btn-secondary">Back to List</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

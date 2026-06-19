@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="container text-center">
+        <div class="card text-center">
+            <div class="card-header">
+                Delete Cash Information
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <h5 class="card-title">Are you sure you want to <b>VOID</b> the cash information for {{ cash_mgmt.name }}?</h5>
+                    <button type="submit" class="btn btn-danger">Void</button>
+                    <a href="{% url 'cashmanagement-list'  %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

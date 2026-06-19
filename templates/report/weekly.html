@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+
+{% load static %}
+
+{% block content %}
+
+  <style>
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      border: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #f2f2f2;
+      font-weight: bold;
+    }
+
+    tr:hover {
+      background-color: #f5f5f5;
+    }
+
+  </style>
+
+    <div class="container">
+    <h2 class="text-center"><b>Sales Report</b></h2>
+
+        <form class="my-2" style="float:right;" method="GET" action="{% url 'sales' %}">
+
+            <label for="start_date">Start Date:</label>
+            <input type="date" name="start_date" value="{{ start_date }}">
+
+            <label for="end_date">End Date:</label>
+            <input type="date" name="end_date" value="{{ end_date }}">
+
+            <input class="print-no" type="submit" value="Apply Filters">
+        </form>
+        <h3 class="mt-5">Ticket</h3>
+    <table class="my-3">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Agent</th>
+          <th>Name</th>
+          <th>Passport Number</th>
+          <th>PNR</th>
+          <th>Value</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Paid</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for obj in tickets %}
+        <tr>
+          <td>{{forloop.counter1}}</td>
+          <td>{{obj.item_id.order.agent}}</td>
+          <td>{{obj.customer.name}}</td>
+          <td>{{obj.customer.passport_number}}</td>
+          <td>{{obj.PNR}}</td>
+          <td>{{obj.value}}</td>
+          <td>{{obj.payment}}</td>
+          <td>{{obj.item_id.order.status}}</td>
+          <td>{{obj.is_paid}}</td>
+
+        </tr>
+        {% endfor %}
+
+      </tbody>
+    </table>
+    </table>
+
+  </div>
+{% endblock %}

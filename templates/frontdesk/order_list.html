@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+{% block title %}
+Order List
+{% endblock %}
+{% block content %}
+<div class="container">
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form class="row g-3 align-items-end" method="GET" action="{% url 'orderlist' %}">
+                <div class="col-md-3">
+                    <label class="form-label" for="statusSelect">Status</label>
+                    <select class="form-select" id="statusSelect" name="status">
+                        <option value="">All Statuses</option>
+                        {% for k, v in status %}
+                            <option value="{{ k }}" {% if request.GET.status == k %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label" for="start_date">Start Date</label>
+                    <input class="form-control" type="date" name="start_date" value="{{ start_date }}" id="start_date">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label" for="end_date">End Date</label>
+                    <input class="form-control" type="date" name="end_date" value="{{ end_date }}" id="end_date">
+                </div>
+
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-2"></i>Apply Filters
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Orders</h3>
+        {% if perms.frontdesk.pay_order %}
+        <form id="bulk-pay-form" method="GET" action="{% url 'order-payment-bulk' %}" style="display:none;">
+            <!-- Hidden container for selected order ids so they persist across pages -->
+            <span id="bulk-pay-selected"></span>
+            <button type="submit" class="btn btn-success" id="bulk-pay-btn">
+                <i class="fas fa-money-bill-wave me-2"></i>Pay Selected (<span id="selected-count">0</span>)
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <table class="table table-bordered" id="ordersTable" style="width:100%;">
+
+        <thead class="table-dark">
+        <tr>
+            {% if perms.frontdesk.pay_order %}
+            <th class="text-center" style="width:40px;">
+                <input type="checkbox" id="select-all" title="Select all payable orders">
+            </th>
+            {% endif %}
+            <th>Date</th>
+            <th>Full Name</th>
+            <th>No of Services </th>
+            <th>Order Number</th>
+            <th>Agent</th>
+            <th class="text-end">Amount</th>
+            <th class="text-end">Paid</th>
+            <th class="text-end">Remaining</th>
+            <th>Status</th>
+            <th>User</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for detail in order_detail %}
+        <tr data-status="{{detail.order.status}}" class="status-row" data-order-id="{{ detail.order.id }}" data-remaining="{{ detail.remaining }}" data-can-pay="{% if detail.order.status == '0' or detail.order.status == '1' %}1{% else %}0{% endif %}">
+            {% if perms.frontdesk.pay_order %}
+            <td class="text-center">
+                {% if detail.order.status == '0' or detail.order.status == '1' %}
+                <input type="checkbox" class="order-checkbox" name="orders" value="{{ detail.order.id }}" form="bulk-pay-form">
+                {% else %}
+                <span class="text-muted">—</span>
+                {% endif %}
+            </td>
+            {% endif %}
+            <td>{{detail.order.created_at}}</td>
+            <td>
+                <select class="form-control">
+                {%for order in detail.item %}
+                {%for order_item in order%}
+                <option>{{order_item.customer.name}} | {{order_item.payment}}</option>
+                {%endfor%}
+                {%endfor%}
+            </select>
+            </td>
+            <td>{{detail.counter}}</td>
+            <td>{{detail.order.id}}</td>
+            <td>{{ detail.order.agent }}</td>
+            <td class="text-end">{{ detail.order.amount }}</td>
+            <td class="text-end">{{ detail.paid_amount }}</td>
+            <td class="text-end">{{ detail.remaining }}</td>
+            <td>
+                {% if detail.order.status == '0' %}
+                    <span class="badge bg-danger">Unpaid</span>
+                {% elif detail.order.status == '1' %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                {% elif detail.order.status == '2' %}
+                    <span class="badge bg-success">Paid</span>
+                {% elif detail.order.status == '3' %}
+                    <span class="badge bg-info">Voided</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ detail.status_label }}</span>
+                {% endif %}
+            </td>
+            <td>{{ detail.order.created_by }}</td>
+            <td>
+                <a href="{% url 'order-detail' detail.order.id %}"><i class="fas fa-bars btn btn-warning"></i></a>
+                {% if detail.order.status == '0' %}
+                {% if perms.frontdesk.pay_order %}
+                <a href="{% url 'order-payment' detail.order.id %}" ><i class="fa fa-money-bill btn btn-success"></i></a>
+                {% endif %}
+                <a href="{% url 'edit-order' detail.order.id %}"><i class="fas fa-edit btn btn-primary"></i></a>
+                <a href="{% url 'confirm-delete-order' detail.order.id %}" class="btn-delete-order"><i class="fas fa-trash btn btn-danger"></i></a>{% endif %}
+                {% if detail.order.status == '1' %}
+                {% if perms.frontdesk.pay_order %}
+                <a href="{% url 'order-payment' detail.order.id %}"><i class="fas  text-warning"></i>pending</a>{% endif %}{% endif %}
+                {% if detail.order.status == '2' %}
+                <button class="btn btn-sm
+                    btn-outline-success text-center">Paid
+                </button>
+                {% if perms.frontdesk.void_order %}
+                <a href="{% url 'void-order-view' detail.order.id %}" class="btn btn-sm btn-void-order
+                    btn-warning ">Void</a>
+                {% endif %}
+                {% endif %}
+                {% if detail.order.status == '3' %}
+                <button class="btn btn-sm
+                    btn-info text-center">Voided
+                </button>
+                {% endif %}
+
+
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            {% if perms.frontdesk.pay_order %}<td></td>{% endif %}
+            <td class="text-muted">No orders found.</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block script %}
+    {% include "messages.html" %}
+    <script>
+        $(document).ready(function() {
+            var colOffset = {% if perms.frontdesk.pay_order %}1{% else %}0{% endif %};
+            // Track selected orders across all DataTable pages
+            var selectedOrders = new Set();
+
+            function syncHiddenInputs() {
+                var container = $('#bulk-pay-selected');
+                container.empty();
+                selectedOrders.forEach(function(id) {
+                    $('<input>', {
+                        type: 'hidden',
+                        name: 'orders',
+                        value: id
+                    }).appendTo(container);
+                });
+            }
+
+            function updateCheckboxesFromSelection() {
+                $('.order-checkbox').each(function() {
+                    var id = $(this).val();
+                    $(this).prop('checked', selectedOrders.has(id));
+                });
+            }
+
+            function updateBulkPayState() {
+                updateCheckboxesFromSelection();
+                var count = selectedOrders.size;
+                $('#selected-count').text(count);
+                $('#bulk-pay-form').toggle(count > 0);
+
+                var totalVisible = $('.order-checkbox').length;
+                var checkedVisible = $('.order-checkbox:checked').length;
+                $('#select-all').prop('checked', totalVisible > 0 && checkedVisible === totalVisible);
+
+                syncHiddenInputs();
+            }
+
+            // Destroy existing DataTable if it exists
+            if ($.fn.DataTable.isDataTable('#ordersTable')) {
+                $('#ordersTable').DataTable().destroy();
+            }
+            
+            // Initialize DataTable
+            var table = $('#ordersTable').DataTable({
+                order: [[ colOffset, "desc" ]],  // Sort by date descending by default
+                pageLength: 25,  // Show 25 entries per page
+                language: {
+                    search: "Search orders:",
+                    lengthMenu: "Show _MENU_ orders per page",
+                    info: "Showing _START_ to _END_ of _TOTAL_ orders",
+                    infoEmpty: "No orders available",
+                    emptyTable: "No orders found"
+                },
+                // Responsive + DOM columns that contain nested controls (select, buttons) often
+                // triggers "Requested unknown parameter 'N'" when resolving collapsed cells.
+                responsive: false,
+                scrollX: true,
+                stateSave: true,
+                stateSaveParams: function (settings, data) {
+                    data._ordersTableColCount = $('#ordersTable thead th').length;
+                },
+                stateLoadParams: function (settings, data) {
+                    var n = $('#ordersTable thead th').length;
+                    if (data._ordersTableColCount !== undefined &&
+                        data._ordersTableColCount !== n) {
+                        return false;
+                    }
+                },
+                dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>' +
+                     '<"row"<"col-sm-12"tr>>' +
+                     '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                drawCallback: function() {
+                    $('[data-bs-toggle="tooltip"]').tooltip();
+                    // Re-apply checkbox state when page/sort changes
+                    updateBulkPayState();
+                }
+            });
+
+            // Handle single checkbox change using event delegation
+            $(document).on('change', '.order-checkbox', function() {
+                var id = $(this).val();
+                if (this.checked) {
+                    selectedOrders.add(id);
+                } else {
+                    selectedOrders.delete(id);
+                }
+                updateBulkPayState();
+            });
+
+            // Handle select-all for current page
+            $('#select-all').on('change', function() {
+                var checked = $(this).prop('checked');
+                $('.order-checkbox').each(function() {
+                    var id = $(this).val();
+                    $(this).prop('checked', checked);
+                    if (checked) {
+                        selectedOrders.add(id);
+                    } else {
+                        selectedOrders.delete(id);
+                    }
+                });
+                updateBulkPayState();
+            });
+
+            // Initial sync in case DataTables restores state
+            updateBulkPayState();
+
+            // Delegated handlers so actions keep working on paginated/redrawn rows
+            $(document).on('click', '.btn-void-order', function(e) {
+                e.preventDefault();
+                var url = $(this).attr('href');
+                swal({
+                    title: "Are you sure?",
+                    text: "This will open the void order flow.",
+                    icon: "warning",
+                    buttons: ["Cancel", "Continue"],
+                    dangerMode: true,
+                }).then(function(willProceed) {
+                    if (willProceed) {
+                        window.location.href = url;
+                    }
+                });
+            });
+
+            $(document).on('click', '.btn-delete-order', function(e) {
+                e.preventDefault();
+                var url = $(this).attr('href');
+                swal({
+                    title: "Are you sure?",
+                    text: "This will open the delete order confirmation page.",
+                    icon: "warning",
+                    buttons: ["Cancel", "Continue"],
+                    dangerMode: true,
+                }).then(function(willProceed) {
+                    if (willProceed) {
+                        window.location.href = url;
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

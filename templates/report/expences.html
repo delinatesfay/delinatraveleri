@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Filter Form -->
+    <div class="row mb-4 print-no">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="form-inline">
+                        <div class="input-group">
+                            <label class="input-group-text">Start Date:</label>
+                            <input type="date" class="form-control" name="start_date" value="{{ start_date }}">
+                            
+                            <label class="input-group-text">End Date:</label>
+                            <input type="date" class="form-control" name="end_date" value="{{ end_date }}">
+                            
+                            <label class="input-group-text">Expense Type:</label>
+                            <select class="form-control" name="expence_type">
+                                <option value="">All Types</option>
+                                {% for type in expense_types %}
+                                <option value="{{ type.id }}" {% if type.id|stringformat:"i" == expence_type %}selected{% endif %}>
+                                    {{ type.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="window.print()">
+                                <i class="fas fa-print"></i> Print
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Currency Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Currency</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{{ currency_nkf.name }}</td>
+                                    <td class="text-end">{{ nkf_total|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>{{ currency_dollar.name }}</td>
+                                    <td class="text-end">{{ dollar_total|floatformat:2 }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Expense Type Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th class="text-end">{{ currency_nkf.name }}</th>
+                                    <th class="text-end">{{ currency_dollar.name }}</th>
+                                    <th class="text-end">Transactions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for type, data in expense_summary.items %}
+                                <tr>
+                                    <td>{{ type.name }}</td>
+                                    <td class="text-end">{{ data.nkf|floatformat:2 }}</td>
+                                    <td class="text-end">{{ data.dollar|floatformat:2 }}</td>
+                                    <td class="text-end">{{ data.total_transactions }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Totals -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Daily Totals</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th class="text-end">{{ currency_nkf.name }}</th>
+                            <th class="text-end">{{ currency_dollar.name }}</th>
+                            <th class="text-end">Transactions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for day in daily_totals %}
+                        <tr>
+                            <td>{{ day.date|date:"Y-m-d" }}</td>
+                            <td class="text-end">{{ day.nkf_total|default:0|floatformat:2 }}</td>
+                            <td class="text-end">{{ day.dollar_total|default:0|floatformat:2 }}</td>
+                            <td class="text-end">{{ day.transaction_count }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Expenses -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Detailed Expenses</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Type</th>
+                            <th>Currency</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                        <tr>
+                            <td>{{ expense.created_at|date:"Y-m-d" }}</td>
+                            <td>{{ expense.name }}</td>
+                            <td>{{ expense.expense_type.name }}</td>
+                            <td>{{ expense.bank_balance.currency.name }}</td>
+                            <td class="text-end">{{ expense.paid_amount|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .btn { display: none !important; }
+        .card { border: none !important; }
+        .card-header { background-color: transparent !important; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block content %}
+ <form class="my-2" style="float:right;" method="GET" action="{% url 'cashtransfer-list' %}">
+
+            <label for="start_date">Start Date:</label>
+            <input  type="date" name="start_date" value="{{ start_date }}" id="start_date">
+
+            <label for="end_date">End Date:</label>
+            <input type="date" name="end_date" value="{{ end_date }}" id="end_date">
+
+            <input class="print-no" type="submit" value="Apply Filters">
+        </form>
+  <h3>Cash Transfers</h3><br>
+
+  <table class="display table" id='' >
+
+    <thead class="table-dark">
+      <tr>
+        <th>Date</th>
+        <th>From Account</th>
+        <th>To Account</th>
+        <th>Currency</th>
+        <th>Transfer Method</th>
+        <th>Amount</th>
+        <th>Purpose</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for transfer in cashtransfer %}
+        <tr>
+          <td>{{ transfer.created_at }}</td>
+          <td>{{ transfer.from_account }}</td>
+          <td>{{ transfer.to_account }}</td>
+          <td>{{ transfer.currency }}</td>
+          <td>{{ transfer.transfer_method }}</td>
+          <td>{{ transfer.amount }}</td>
+          <td>{{ transfer.purpose }}</td>
+          <td>
+            <a href="{% url 'cashtransfer-detail' transfer.pk %}" class="btn btn-sm btn-primary">View</a>
+            {% if not transfer.is_void %}
+              {% if perms.backdesk.void_transfer %}
+            <a href="{% url 'void-transfer' transfer.pk %}" class="btn btn-sm btn-danger">Void</a>
+            {% if transfer.invoice_number %}<span class="badge bg-secondary">{{ transfer.invoice_number }}</span>{% endif %}
+            
+            {% endif %}
+              {% else %}
+            <button class="btn btn-sm btn-info">Void</button>
+
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td >No Cash Transfer available</td>
+           <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <a href="{% url 'cashtransfer-create' %}" class="btn btn-primary">Transfer Cash</a>
+
+{% endblock %}
+
+{% block script %}
+    {% include "messages.html" %}
+{% endblock %}

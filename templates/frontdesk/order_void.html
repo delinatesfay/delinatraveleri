@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container ">
+    <div class="row ">
+
+        <h3 class="text-center">Void Order Payment</h3>
+        <div class="col">
+
+
+            <div class=" mt-2 pt-1">
+
+
+                <div class="card ">
+                <div class="col">
+                    <div class="card-header">
+                        <p class="m-0 font-weight-bold">Order Detail</p>
+                    </div>
+                    <div class="card-body">
+                        <input id="order_id" hidden value="{{order_id}}">
+                        <label><strong>Current Rate:</strong></label>
+                        <input class="form-control" disabled value="{{rate}}">
+                        {% for field in order_form %}
+
+                        <div class="form-group my-1"><label class="mb-1"><strong>{{field.label}}
+                            :</strong></label>
+                            {{field}}
+
+                        </div>
+
+
+                        {% endfor %}
+                        <div class="mb-3">
+                    <label for="currency" class="form-label">Currency:</label>
+                    <input type="text" class="form-control" value="{% if sales_currency %}{{ sales_currency.name }}{% else %}—{% endif %}" readonly>
+                </div>
+                         <a class="btn btn-outline-danger btn-block" href="{% if sales_currency %}{% url 'void-order' order_id sales_currency.id %}{% else %}#{% endif %}" id="btn_void">Void Order</a>
+                    </div>
+
+                </div>
+
+
+            </div>
+            <br>
+
+
+        </div>
+
+    </div>
+
+
+
+            <div class="card p-0">
+                <div class="card-header">
+                    <p class="m-0 ">Order Items</p>
+                </div>
+                <div class="card-body">
+                    <table class="table table-responsive table-striped table-bordered" id="order_table">
+                        <thead>
+                        <tr class="">
+                            <th >Full Name</th>
+                            <th >Passport Number</th>
+                            <th >Phone Number</th>
+                            <th >Service</th>
+                            <th >Agency</th>
+                            <th >Value</th>
+                            <th >Price</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                           {% for k,value in items.items %}
+
+                               {% for item in value %}
+                            <tr >
+                                <td >{{item.customer}}</td>
+                                <td >{{item.customer.passport_number}}</td>
+                                <td  >{{item.customer.phone_number}}</td>
+                                <td >{{k}}</td>
+                                <td >{{item.agency}}</td>
+                                <td >{{item.value}}</td>
+                                <td >{{item.payment}}</td>
+                              </tr>
+                           {% endfor %}
+                           {% endfor %}
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+    </div>
+</div>
+{% endblock %}
+{% block script %}
+<!-- Void order uses sales currency only; link is set in template -->
+{% endblock %}

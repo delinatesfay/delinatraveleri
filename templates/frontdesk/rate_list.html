@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+  <h3>Rate Information</h3>
+
+  <table class="display table table-bordered" id='' style="width:100%;">
+
+    <thead class="table-dark">
+      <tr>
+        <th>Created At</th>
+        <th>Currency</th>
+        <th>Rate</th>
+        <th>Active</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rate in rate_list %}
+        <tr>
+          <td>{{ rate.created_at }}</td>
+          <td>{{ rate.currency }}</td>
+          <td>{{ rate.rate }}</td>
+          <td>{{ rate.is_active }}</td>
+          <td class="text-center">
+            {% if not rate.is_active %}
+            <a href="{% url 'rate-delete' rate.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td>No rate information available</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <a href="{% url 'rate-create' %}" class="btn btn-primary">Add rate</a>
+</div>
+{% endblock %}
+
+{% block script %}
+    {% include "messages.html" %}
+{% endblock %}

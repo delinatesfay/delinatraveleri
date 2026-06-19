@@ -1,0 +1,524 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <div class="hero-section text-center py-5 mb-4" style="background: linear-gradient(135deg, var(--teal-600), var(--teal-700)); border-radius: var(--radius-2xl); color: white;">
+    <div class="container py-4">
+      <h1 class="display-4 fw-bold mb-3">Welcome to {{ company_info.name|default:"Travel Agency" }}</h1>
+      <p class="lead mb-4">Your trusted partner for efficient travel management solutions</p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        {% if perms.frontdesk.view_order %}
+        <a href="{% url 'orderlist' %}" class="btn btn-light btn-lg px-4">
+          <i class="fas fa-list-ul me-2"></i>View Orders
+        </a>
+        {% endif %}
+        {% if perms.frontdesk.add_order %}
+        <a href="{% url 'order' %}" class="btn btn-outline-light btn-lg px-4">
+          <i class="fas fa-plus me-2"></i>New Order
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    {% if show_real_dashboard %}
+    <!-- Dashboard Overview – Manager & Cashier only -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="h3 mb-0">Dashboard Overview</h2>
+        <small class="text-muted">
+          {% if request.GET.filter == 'today' %}
+            Showing data for today
+          {% elif request.GET.filter == 'week' %}
+            Showing data for this week
+          {% elif request.GET.filter == 'month' %}
+            Showing data for this month
+          {% else %}
+            Showing all time data
+          {% endif %}
+        </small>
+      </div>
+       <div class="btn-group">
+         <a href="?filter=all" class="btn btn-outline-secondary {% if request.GET.filter == 'all' %}active{% endif %}">
+           <i class="fas fa-infinity me-2"></i>All Time
+         </a>
+         <a href="?filter=today" class="btn btn-outline-secondary {% if request.GET.filter == 'today' %}active{% endif %}">
+           <i class="fas fa-calendar me-2"></i>Today
+         </a>
+         <a href="?filter=week" class="btn btn-outline-secondary {% if request.GET.filter == 'week' %}active{% endif %}">
+           <i class="fas fa-calendar-week me-2"></i>This Week
+         </a>
+         <a href="?filter=month" class="btn btn-outline-secondary {% if request.GET.filter == 'month' %}active{% endif %}">
+           <i class="fas fa-calendar-alt me-2"></i>This Month
+         </a>
+       </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-md-3">
+        <div class="card h-100 border-0">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <div class="icon-circle bg-teal-100 text-teal-700">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <h6 class="card-subtitle ms-2 text-muted">Active Rate</h6>
+            </div>
+            <h3 class="card-title mb-0">{{ active_rate }}%</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card h-100 border-0">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <div class="icon-circle bg-orange-100 text-orange-700">
+                <i class="fas fa-file-invoice-dollar"></i>
+              </div>
+              <h6 class="card-subtitle ms-2 text-muted">Unpaid Orders</h6>
+            </div>
+            <h3 class="card-title mb-0">{{ total_unpaid_orders }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card h-100 border-0">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <div class="icon-circle bg-teal-100 text-teal-700">
+                <i class="fas fa-clock"></i>
+              </div>
+              <h6 class="card-subtitle ms-2 text-muted">Pending Orders</h6>
+            </div>
+            <h3 class="card-title mb-0">{{ pending_orders }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card h-100 border-0">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <div class="icon-circle bg-orange-100 text-orange-700">
+                <i class="fas fa-money-check-alt"></i>
+              </div>
+              <h6 class="card-subtitle ms-2 text-muted">Unpaid Payments</h6>
+            </div>
+            <h3 class="card-title mb-0">{{ unpaid_payments }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-12">
+        <h3 class="h5 mb-3">Agency Deposits</h3>
+      </div>
+      {% for agency in agencies_with_deposits %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body py-3">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h6 class="card-title mb-1 text-truncate" title="{{ agency.name }}">{{ agency.name }}</h6>
+                <p class="mb-0 fw-semibold text-teal-700">{{ agency.deposit_balance }}</p>
+                <small class="text-muted">balance</small>
+              </div>
+              <a href="{% url 'agency_deposit_topup_for_agency' agency.id %}" class="btn btn-sm btn-outline-primary" title="Add to deposit">+</a>
+            </div>
+            <a href="{% url 'payments' %}?agency={{ agency.name }}" class="small text-muted stretched-link mt-2 d-block">View payments</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <p class="text-muted mb-0">No agencies. <a href="{% url 'agency-list' %}">Add agencies</a> to track deposits.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card border-0 h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h3 class="h5 mb-0">Service Distribution</h3>
+              <div class="dropdown">
+                <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                  <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="#"><i class="fas fa-download me-2"></i>Download Report</a></li>
+                  <li><a class="dropdown-item" href="#"><i class="fas fa-share me-2"></i>Share</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="chart-container" style="position: relative; height: 300px;">
+              <canvas id="servicesChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card border-0 h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h3 class="h5 mb-0">Daily Orders Trend</h3>
+              <div class="dropdown">
+                <button class="btn btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                  <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="#"><i class="fas fa-download me-2"></i>Download Report</a></li>
+                  <li><a class="dropdown-item" href="#"><i class="fas fa-share me-2"></i>Share</a></li>
+                </ul>
+              </div>
+            </div>
+            <div class="chart-container" style="position: relative; height: 300px;">
+              <canvas id="dailyOrdersChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-12">
+        <div class="card border-0">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h3 class="h5 mb-0">Agents with Unpaid or Pending Orders</h3>
+              <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm">
+                  <i class="fas fa-filter me-2"></i>Filter
+                </button>
+                <button class="btn btn-outline-secondary btn-sm">
+                  <i class="fas fa-download me-2"></i>Export
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="display table">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Agent Name</th>
+                    <th class="text-center">Orders</th>
+                    <th class="text-end">Amount Not Paid</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for agent in agents_with_unpaid_orders %}
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <div class="icon-circle bg-gray-100 text-gray-700 me-2" style="width: 32px; height: 32px;">
+                            <i class="fas fa-user-tie"></i>
+                          </div>
+                          {{ agent.agent__name }}
+                        </div>
+                      </td>
+                      <td class="text-center">
+                        <span class="badge bg-warning text-dark">{{ agent.unpaid_orders_count }}</span>
+                      </td>
+                      <td class="text-end">{{ agent.unpaid_amount|default:0 }}</td>
+                      <td class="text-end">
+                        <a href="{% url 'agent-orders-detail' agent.agent__id %}" class="btn btn-link btn-sm text-primary">
+                          <i class="fas fa-eye me-1"></i>View Details
+                        </a>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customers with overdue unpaid orders -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card border-0">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3 class="h5 mb-0">Customers with Overdue Unpaid Orders</h3>
+              <form method="get" class="d-flex align-items-center gap-2">
+                {% if request.GET.filter %}<input type="hidden" name="filter" value="{{ request.GET.filter }}">{% endif %}
+                <label class="form-label mb-0 text-muted small">Older than</label>
+                <input type="number" name="overdue_days" value="{{ overdue_days }}"
+                       min="1" max="3650" class="form-control form-control-sm" style="width: 75px;">
+                <label class="form-label mb-0 text-muted small">days</label>
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button>
+              </form>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-dark">
+                  <tr>
+                    <th>Customer</th>
+                    <th>Passport</th>
+                    <th>Phone</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for customer in overdue_customers %}
+                  <tr>
+                    <td>{{ customer.name }}</td>
+                    <td>{{ customer.passport_number }}</td>
+                    <td>{{ customer.phone_number|default:"—" }}</td>
+                    <td>
+                      <a href="{% url 'customerinfo-detail' customer.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye me-1"></i>View
+                      </a>
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="4" class="text-center text-muted">
+                      No customers with unpaid orders older than {{ overdue_days }} days.
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- Placeholder dashboard for Sales & Accountant – no real data -->
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-10">
+        <div class="text-center py-5 px-4 rounded-4" style="background: linear-gradient(145deg, #f0fdfa 0%, #ccfbf1 50%, #99f6e4 100%); border: 1px solid rgba(20, 184, 166, 0.2);">
+          <h2 class="h3 mb-3 text-teal-800">Your workspace</h2>
+          <p class="text-muted mb-4">Use the menu above to create orders, manage customers, and work with agents and agencies.</p>
+          <div class="row g-3 justify-content-center">
+            {% if perms.frontdesk.add_order %}
+            <div class="col-sm-6 col-md-4">
+              <a href="{% url 'order' %}" class="card border-0 shadow-sm text-decoration-none text-dark h-100 hover-lift">
+                <div class="card-body text-center py-4">
+                  <div class="icon-circle bg-teal-100 text-teal-700 mx-auto mb-2" style="width: 48px; height: 48px;">
+                    <i class="fas fa-plus fa-lg"></i>
+                  </div>
+                  <h6 class="card-title mb-1">New Order</h6>
+                  <small class="text-muted">Create a new booking</small>
+                </div>
+              </a>
+            </div>
+            {% endif %}
+            {% if perms.frontdesk.view_order %}
+            <div class="col-sm-6 col-md-4">
+              <a href="{% url 'orderlist' %}" class="card border-0 shadow-sm text-decoration-none text-dark h-100 hover-lift">
+                <div class="card-body text-center py-4">
+                  <div class="icon-circle bg-teal-100 text-teal-700 mx-auto mb-2" style="width: 48px; height: 48px;">
+                    <i class="fas fa-list fa-lg"></i>
+                  </div>
+                  <h6 class="card-title mb-1">Order List</h6>
+                  <small class="text-muted">View all orders</small>
+                </div>
+              </a>
+            </div>
+            {% endif %}
+            {% if perms.frontdesk.view_customerinfo %}
+            <div class="col-sm-6 col-md-4">
+              <a href="{% url 'customerinfo-list' %}" class="card border-0 shadow-sm text-decoration-none text-dark h-100 hover-lift">
+                <div class="card-body text-center py-4">
+                  <div class="icon-circle bg-teal-100 text-teal-700 mx-auto mb-2" style="width: 48px; height: 48px;">
+                    <i class="fas fa-users fa-lg"></i>
+                  </div>
+                  <h6 class="card-title mb-1">Customers</h6>
+                  <small class="text-muted">Customer list</small>
+                </div>
+              </a>
+            </div>
+            {% endif %}
+            {% if perms.frontdesk.view_agent %}
+            <div class="col-sm-6 col-md-4">
+              <a href="{% url 'agent-list' %}" class="card border-0 shadow-sm text-decoration-none text-dark h-100 hover-lift">
+                <div class="card-body text-center py-4">
+                  <div class="icon-circle bg-teal-100 text-teal-700 mx-auto mb-2" style="width: 48px; height: 48px;">
+                    <i class="fas fa-user-tie fa-lg"></i>
+                  </div>
+                  <h6 class="card-title mb-1">Agents</h6>
+                  <small class="text-muted">Agent list</small>
+                </div>
+              </a>
+            </div>
+            {% endif %}
+            {% if perms.frontdesk.view_agency %}
+            <div class="col-sm-6 col-md-4">
+              <a href="{% url 'agency-list' %}" class="card border-0 shadow-sm text-decoration-none text-dark h-100 hover-lift">
+                <div class="card-body text-center py-4">
+                  <div class="icon-circle bg-teal-100 text-teal-700 mx-auto mb-2" style="width: 48px; height: 48px;">
+                    <i class="fas fa-building fa-lg"></i>
+                  </div>
+                  <h6 class="card-title mb-1">Agencies</h6>
+                  <small class="text-muted">Agency list</small>
+                </div>
+              </a>
+            </div>
+            {% endif %}
+            {% if perms.report.view_sales or perms.report.view_cash_journal or perms.report.view_expense %}
+            <div class="col-sm-6 col-md-4">
+              <a href="{% url 'sales' %}" class="card border-0 shadow-sm text-decoration-none text-dark h-100 hover-lift">
+                <div class="card-body text-center py-4">
+                  <div class="icon-circle bg-teal-100 text-teal-700 mx-auto mb-2" style="width: 48px; height: 48px;">
+                    <i class="fas fa-chart-line fa-lg"></i>
+                  </div>
+                  <h6 class="card-title mb-1">Reports</h6>
+                  <small class="text-muted">View reports</small>
+                </div>
+              </a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <style>
+      .icon-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .icon-circle i {
+        font-size: 1.25rem;
+      }
+      .hover-lift:hover {
+        transform: translateY(-4px);
+        transition: transform 0.2s ease;
+      }
+    </style>
+  </div>
+
+
+  <!-- Chart data from server – only when real dashboard is shown -->
+  <script id="dashboard-chart-data" type="application/json">{{ chart_data_json|safe }}</script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var chartData = JSON.parse(document.getElementById('dashboard-chart-data').textContent);
+      if (!chartData.daily_labels && !chartData.services) {
+        return;
+      }
+      var tealPalette = ['#14b8a6', '#0d9488', '#0f766e', '#115e59'];
+      var orangePalette = ['#f97316', '#ea580c', '#c2410c', '#9a3412'];
+
+      Chart.defaults.font.family = "'Inter', system-ui, -apple-system, sans-serif";
+      Chart.defaults.font.size = 13;
+      Chart.defaults.color = '#6b7280';
+
+      var servicesEl = document.getElementById('servicesChart');
+      if (!servicesEl) return;
+      var ctx = servicesEl.getContext('2d');
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Tickets', 'Customers', 'Visas', 'Other Services'],
+          datasets: [{
+            label: 'Overview of Services',
+            data: chartData.services,
+            backgroundColor: tealPalette,
+            borderColor: 'white',
+            borderWidth: 2,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          cutout: '60%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 20,
+                usePointStyle: true,
+                pointStyle: 'circle'
+              }
+            },
+            tooltip: {
+              backgroundColor: 'white',
+              titleColor: '#374151',
+              bodyColor: '#374151',
+              bodyFont: { size: 13 },
+              borderColor: '#e5e7eb',
+              borderWidth: 1,
+              padding: 12,
+              boxPadding: 6,
+              usePointStyle: true,
+              callbacks: {
+                label: function(context) {
+                  var value = context.raw;
+                  var total = context.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+                  var percentage = ((value / total) * 100).toFixed(1);
+                  return context.label + ': ' + value + ' (' + percentage + '%)';
+                }
+              }
+            }
+          }
+        }
+      });
+
+      var dailyEl = document.getElementById('dailyOrdersChart');
+      if (!dailyEl) return;
+      var ctx2 = dailyEl.getContext('2d');
+      new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels: chartData.daily_labels,
+          datasets: [{
+            label: 'Daily Orders',
+            data: chartData.daily_values,
+            borderColor: '#0d9488',
+            backgroundColor: 'rgba(13, 148, 136, 0.1)',
+            fill: true,
+            tension: 0.4,
+            borderWidth: 2,
+            pointBackgroundColor: 'white',
+            pointBorderColor: '#0d9488',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { maxRotation: 0, maxTicksLimit: 7 }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#e5e7eb' },
+              ticks: { stepSize: 1 }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'white',
+              titleColor: '#374151',
+              bodyColor: '#374151',
+              bodyFont: { size: 13 },
+              borderColor: '#e5e7eb',
+              borderWidth: 1,
+              padding: 12,
+              boxPadding: 6,
+              usePointStyle: true
+            }
+          }
+        }
+      });
+    });
+  </script>
+
+{% endblock %}

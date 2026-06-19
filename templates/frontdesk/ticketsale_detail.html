@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <div class="container py-4">
+        {{ form.errors|striptags }}
+
+        <div class="row mb-3">
+            <div class="col">
+                <div class="col">
+                    <div class="card shadow mb-2">
+                        <div class="card-header py-2 bg-dark text-white">
+                            <p class="m-0 font-weight-bold">Ticket Sales Detail</p>
+
+                        </div>
+                        <div class="card-body small" id="box">
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <h4>General Information</h4>
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="full_name" class="form-label">Full Name:</label>
+                                            <input type="text" class="form-control" id="full_name"
+                                                   value="{{ ticketsale.full_name }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="sector" class="form-label">Sector:</label>
+                                            <input type="text" class="form-control" id="sector"
+                                                   value="{{ ticketsale.sector }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="airline" class="form-label">Airline:</label>
+                                            <input type="text" class="form-control" id="airline"
+                                                   value="{{ ticketsale.airline }}" readonly>
+                                        </div>
+
+
+                                        <div class="mb-3">
+                                            <label for="phone_number" class="form-label">Phone Number:</label>
+                                            <input type="text" class="form-control" id="phone_number"
+                                                   value="{{ ticketsale.phone_number }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="agent" class="form-label">Agent:</label>
+                                            <input type="text" class="form-control" id="agent"
+                                                   value="{{ ticketsale.agent }}" readonly>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="col-md-4">
+                                    <h4>Payment Information</h4>
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="ticket_value" class="form-label">Ticket Value:</label>
+                                            <input type="text" class="form-control" id="ticket_value"
+                                                   value="{{ ticketsale.ticket_value }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="pax_payment" class="form-label">Pax Payment:</label>
+                                            <input type="text" class="form-control" id="pax_payment"
+                                                   value="{{ ticketsale.pax_payment }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="remarks" class="form-label">Remarks:</label>
+                                            <input type="text" class="form-control" id="remarks"
+                                                   value="{{ ticketsale.remarks }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="is_paid" class="form-label">Is Paid:</label>
+                                            <input type="text" class="form-control" id="is_paid"
+                                                   value="{{ ticketsale.is_paid }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="created_at" class="form-label">Created At:</label>
+                                            <input type="text" class="form-control" id="created_at"
+                                                   value="{{ ticketsale.created_at }}" readonly>
+                                        </div>
+                                    </form>
+                                </div>
+                                <div class="col-md-4">
+                                    <h4>Ticket Information</h4>
+                                    <form>
+                                        <div class="mb-3">
+                                            <label for="locator" class="form-label">Locator:</label>
+                                            <input type="text" class="form-control" id="locator"
+                                                   value="{{ ticketsale.locator }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="ticket_type" class="form-label">Ticket Type:</label>
+                                            <input type="text" class="form-control" id="ticket_type"
+                                                   value="{{ ticketsale.get_ticket_type_display }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="ticket_number" class="form-label">Ticket Number:</label>
+                                            <input type="text" class="form-control" id="ticket_number"
+                                                   value="{{ ticketsale.ticket_number }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="travel_date" class="form-label">Travel Date:</label>
+                                            <input type="text" class="form-control" id="travel_date"
+                                                   value="{{ ticketsale.travel_date }}" readonly>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="return_date" class="form-label">Return Date:</label>
+                                            <input type="text" class="form-control" id="return_date"
+                                                   value="{{ ticketsale.return_date }}" readonly>
+                                        </div>
+                                    </form>
+                                    <a href="{% url 'ticketsale-update' ticketsale.id %}"
+                                       class="btn btn-primary ">Edit</a>
+
+                                    <a href="{% url 'ticketsale-delete' ticketsale.pk %}"
+                                       class="btn btn-danger">Delete</a>
+                                    <a href="{% url 'ticketsale-list' %}"
+                                       class="btn btn-success">Back to List</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

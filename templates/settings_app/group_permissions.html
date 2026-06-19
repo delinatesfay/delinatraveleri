@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-0">
+            <i class="fas fa-users-cog me-2"></i>Group Permissions
+        </h4>
+        <a href="{% url 'settings_app:company-info' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Settings
+        </a>
+    </div>
+    <p class="text-muted">Select a group and check the permissions that group should have. Submit to save. Only staff users can manage group permissions.</p>
+
+    <div class="row">
+        {% for group in groups %}
+        <div class="col-12 col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>{{ group.name }}</strong>
+                    <span class="badge bg-secondary">{{ group.permissions.count }} permission(s)</span>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'settings_app:group-permissions' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="group_id" value="{{ group.id }}">
+                        <div class="mb-3">
+                            <label class="form-label small text-muted">Permissions for {{ group.name }}</label>
+                            <div class="border rounded p-3" style="max-height: 320px; overflow-y: auto;">
+                                {% for app_model, perms in perms_by_app.items %}
+                                <div class="mb-2">
+                                    <small class="fw-bold text-secondary d-block">{{ app_model }}</small>
+                                    <div class="ms-2">
+                                        {% for p in perms %}
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" name="permissions" value="{{ p.id }}" id="g{{ group.id }}_p{{ p.id }}"
+                                                {% if p in group.permissions.all %}checked{% endif %}>
+                                            <label class="form-check-label small" for="g{{ group.id }}_p{{ p.id }}">{{ p.codename }}</label>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="fas fa-save me-1"></i>Update {{ group.name }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-info">No groups defined. Create groups in <a href="/admin/auth/group/">Django Admin</a> and run migrations to assign default permissions.</div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

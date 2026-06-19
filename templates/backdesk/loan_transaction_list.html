@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <form class="my-2" style="float:right;" method="GET">
+        <label for="start_date">Start Date:</label>
+        <input type="date" name="start_date" value="{{ start_date }}" id="start_date">
+
+        <label for="end_date">End Date:</label>
+        <input type="date" name="end_date" value="{{ end_date }}" id="end_date">
+
+        <input type="submit" value="Apply Filters" class="btn btn-primary btn-sm">
+    </form>
+
+    <h3>Loans & Borrowings</h3>
+    <a href="{% url 'loan-transaction-create' %}" class="btn btn-success mb-3">New Transaction</a>
+    
+    <table class="display table">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Currency</th>
+                <th>Bank</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loan in loans %}
+            <tr {% if loan.is_void %}class="table-secondary"{% endif %}>
+                <td>{{ loan.created_at }}</td>
+                <td>{{ loan.name }}</td>
+                <td>{{ loan.get_transaction_type_display }}</td>
+                <td>{{ loan.currency }}</td>
+                <td>{{ loan.bank_balance.bank.name }}</td>
+                <td>{{ loan.amount }}</td>
+                <td>{% if loan.is_void %}Void{% else %}Active{% endif %}</td>
+                <td>
+                    <a href="{% url 'loan-transaction-detail' loan.pk %}" class="btn btn-info btn-sm">Detail</a>
+                    {% if not loan.is_void %}
+                        {% if loan.invoice_number %}<span class="badge bg-secondary">{{ loan.invoice_number }}</span>{% endif %}
+                        {% if perms.backdesk.void_loan %}
+                            <a href="{% url 'void-loan-transaction' loan.pk %}" class="btn btn-danger btn-sm" 
+                               onclick="return confirm('Are you sure you want to void this transaction?')">Void</a>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

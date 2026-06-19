@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+  <h3>Expense Type Information</h3>
+
+  <table class="display table table-bordered" id='' style="width:100%;">
+
+    <thead class="table-dark">
+      <tr>
+        <th>Date</th>
+        <th>Expense Type Name</th>
+        <th>User</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for type in expensetype_list %}
+        <tr>
+          <td>{{ type.created_at }}</td>
+          <td>{{ type.name }}</td>
+          <td>{{ type.created_by }}</td>
+          <td>
+
+            <a href="{% url 'expense-type-update' type.pk %}" class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></a>
+            <a href="{% url 'expense-type-delete' type.pk %}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td>No Expense Type information available</td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <a href="{% url 'expense-type-create' %}" class="btn btn-primary">Add Expense Type</a>
+</div>
+{% endblock %}
+{% block script %}
+    {% include "messages.html" %}
+{% endblock %}

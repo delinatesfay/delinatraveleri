@@ -1,0 +1,139 @@
+{% extends "print_base.html" %}
+
+{% block content %}
+<style>
+    @media print {
+        @page {
+            size: A4 landscape;
+            margin: 20mm;
+        }
+        #printArea {
+            display: flex;
+            justify-content: space-between;
+            flex-direction: row;
+            width: 100%;
+            height: 100%;
+        }
+        .voucher {
+            width: 48%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        .divider {
+            width: 1px; /* Set width to 1px for the line */
+            background: #000; /* Set color to black */
+            border-left: 2px dashed #000; /* Dashed vertical line */
+            height: 100%; /* Full height of the container */
+            margin: 0 10px; /* Margin for spacing */
+        }
+    }
+</style>
+
+<div class="container" id="printArea">
+    <div class="voucher">
+        <div class="text-center mb-4">
+            <h2>{{ company_info.name|default:"Travel Agency"|upper }}</h2>
+            <h4>PAYMENT VOUCHER</h4>
+            <h6>CUSTOMER VOUCHER</h6>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-6">
+                <p><strong>Voucher No:</strong> {{ voucher.voucher_number }}</p>
+                <p><strong>Date:</strong> {{ voucher.invoice_date }}</p>
+                <p><strong>Payee:</strong> {{ voucher.payee_name }}</p>
+            </div>
+            <div class="col-6 text-end">
+                <p><strong>Payment Method:</strong> {{ voucher.get_payment_method_display }}</p>
+                {% if voucher.cheque_number %}
+                <p><strong>Cheque No:</strong> {{ voucher.cheque_number }}</p>
+                {% endif %}
+                <p><strong>Bank:</strong> {{ voucher.bank_balance.bank.name }}</p>
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Currency</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ voucher.description }}</td>
+                    <td>{{ voucher.currency }}</td>
+                    <td class="text-end">{{ voucher.amount }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <p>Created by:{{ voucher.created_by }}</p>
+                _____________________<br>Signature</p>
+            </div>
+           
+            <div class="col-md-4 text-end">
+                <p>Received by: {{ voucher.payee_name }}</p>
+                _____________________<br>Signature</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div> <!-- Vertical dashed line -->
+
+    <div class="voucher">
+        <div class="text-center mb-4">
+            <h2>{{ company_info.name|default:"Travel Agency"|upper }}</h2>
+            <h4>PAYMENT VOUCHER</h4>
+            <h6>AGENCY VOUCHER</h6>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-6">
+                <p><strong>Voucher No:</strong> {{ voucher.voucher_number }}</p>
+                <p><strong>Date:</strong> {{ voucher.invoice_date }}</p>
+                <p><strong>Payee:</strong> {{ voucher.payee_name }}</p>
+            </div>
+            <div class="col-6 text-end">
+                <p><strong>Payment Method:</strong> {{ voucher.get_payment_method_display }}</p>
+                {% if voucher.cheque_number %}
+                <p><strong>Cheque No:</strong> {{ voucher.cheque_number }}</p>
+                {% endif %}
+                <p><strong>Bank:</strong> {{ voucher.bank_balance.bank.name }}</p>
+            </div>
+        </div>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Description</th>
+                    <th>Currency</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ voucher.description }}</td>
+                    <td>{{ voucher.currency }}</td>
+                    <td class="text-end">{{ voucher.amount }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="row mt-5">
+            <div class="col-md-4">
+                <p>Created by:{{ voucher.created_by }}</p>
+                _____________________<br>Signature</p>
+            </div>
+           
+            <div class="col-md-4 text-end">
+                <p>Received by:{{ voucher.payee_name }}</p>
+                _____________________<br>Signature</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-dark text-white">
+            <strong>Customer Refund Payout — Detail</strong>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Customer</label>
+                        <input type="text" class="form-control" value="{{ paxpayment.ticket.customer.name }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Refund Ticket (PNR / Ticket No.)</label>
+                        <input type="text" class="form-control"
+                               value="{{ paxpayment.ticket.ticket_number|default:paxpayment.ticket.PNR|default:'—' }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Amount Paid Out</label>
+                        <input type="text" class="form-control text-danger" value="{{ paxpayment.amount }}" readonly>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Bank / Cash Account</label>
+                        <input type="text" class="form-control" value="{{ paxpayment.bank_balance }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Description</label>
+                        <input type="text" class="form-control" value="{{ paxpayment.description|default:'—' }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Date</label>
+                        <input type="text" class="form-control" value="{{ paxpayment.created_at }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Recorded By</label>
+                        <input type="text" class="form-control" value="{{ paxpayment.created_by }}" readonly>
+                    </div>
+                </div>
+            </div>
+            <a href="{% url 'paxpayment-list' %}" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
